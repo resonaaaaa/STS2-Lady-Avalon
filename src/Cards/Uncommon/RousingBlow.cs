@@ -20,7 +20,7 @@ public sealed class RousingBlow : ModCardTemplate
     public RousingBlow() : base(2, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy, true) { }
 
     public override string? CustomPortraitPath => "res://LadyAvalon/images/cards/U007_Rousing Blow.png";
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(14, ValueProp.Move)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(15, ValueProp.Move)];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {

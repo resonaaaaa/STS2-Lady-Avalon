@@ -19,7 +19,7 @@ public sealed class DreamInvitation : ModCardTemplate, IDreamApplyingCard
 
     public override string? CustomPortraitPath => "res://LadyAvalon/images/cards/START-01_Dream Invitation.tres";
     public override bool GainsBlock => true;
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(4, ValueProp.Move)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(8, ValueProp.Move)];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {

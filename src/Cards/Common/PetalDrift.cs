@@ -15,7 +15,7 @@ public sealed class PetalDrift : ModCardTemplate
     public const string DesignId = "C019";
     public PetalDrift() : base(0, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy, true) { }
     public override string? CustomPortraitPath => "res://LadyAvalon/images/cards/C019_Petal Drift.tres";
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(8, ValueProp.Move)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(9, ValueProp.Move)];
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
         var target = cardPlay.Target ?? throw new InvalidOperationException("Petal Drift requires an enemy target.");

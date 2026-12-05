@@ -16,10 +16,11 @@ public sealed class RiseAndShine : ModCardTemplate
 {
     public const string DesignId = "C003";
 
-    public RiseAndShine() : base(1, CardType.Skill, CardRarity.Common, TargetType.Self, true) { }
+    public RiseAndShine() : base(0, CardType.Skill, CardRarity.Common, TargetType.Self, true) { }
 
     public override string? CustomPortraitPath => "res://LadyAvalon/images/cards/C003_Rise and Shine.tres";
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new DynamicVar("DrawCount", 2)];
+    protected override IEnumerable<DynamicVar> CanonicalVars =>
+        [new DynamicVar("DrawCount", 2), new DynamicVar("DreamReduction", 1)];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
@@ -30,7 +31,7 @@ public sealed class RiseAndShine : ModCardTemplate
             choiceContext, Owner, new CardSelectorPrefs(SelectionScreenPrompt, 1),
             DreamService.IsAsleep, this);
         var target = selection.SingleOrDefault();
-        if (target is null || !await DreamService.ReduceDream(target, 1))
+        if (target is null || !await DreamService.ReduceDream(target, (int)DynamicVars["DreamReduction"].BaseValue))
             return;
 
         if (!CombatManager.Instance.IsOverOrEnding)
@@ -39,5 +40,5 @@ public sealed class RiseAndShine : ModCardTemplate
             await PlayerCmd.GainEnergy(1, Owner);
     }
 
-    protected override void OnUpgrade() => EnergyCost.UpgradeBy(-1);
+    protected override void OnUpgrade() => DynamicVars["DreamReduction"].UpgradeValueBy(1);
 }

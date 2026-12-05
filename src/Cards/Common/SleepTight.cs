@@ -17,7 +17,7 @@ public sealed class SleepTight : ModCardTemplate
     public SleepTight() : base(1, CardType.Skill, CardRarity.Common, TargetType.Self, true) { }
     public override string? CustomPortraitPath => "res://LadyAvalon/images/cards/C014_Sleep Tight!.png";
     public override bool GainsBlock => true;
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(6, ValueProp.Move), new DynamicVar("StrengthLoss", 1)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(7, ValueProp.Move), new DynamicVar("StrengthLoss", 1)];
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
         await CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block, cardPlay, false);

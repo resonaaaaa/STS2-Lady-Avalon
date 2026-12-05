@@ -41,5 +41,5 @@ public sealed class PetalOffering : ModCardTemplate
         }
     }
 
-    protected override void OnUpgrade() => DynamicVars["Nightmare"].UpgradeValueBy(3);
+    protected override void OnUpgrade() => DynamicVars["Nightmare"].UpgradeValueBy(4);
 }

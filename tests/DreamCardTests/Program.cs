@@ -62,13 +62,16 @@ Check("Lady Avalon exposes the custom HUD portrait through the icon and texture 
 Check("C001 costs 1 and cannot enter Dream", (int)cost.GetValue(catnap)! == 1 && !DreamService.CanEnterDream(catnap));
 Check("C002 costs 0, exhausts, can enter Dream", (int)cost.GetValue(silhouette)! == 0 && silhouette.CanonicalKeywords.Contains(CardKeyword.Exhaust) && DreamService.CanEnterDream(silhouette));
 Check("C002 upgraded instance removes Exhaust", silhouetteUp.IsUpgraded && !silhouetteUp.Keywords.Contains(CardKeyword.Exhaust));
-Check("C003 costs 1, can enter Dream", (int)cost.GetValue(rise)! == 1 && DreamService.CanEnterDream(rise));
+Check("C002 grants 3 temporary Shaping in both versions", silhouette.DynamicVars["Shaping"].BaseValue == 3 &&
+    silhouetteUp.DynamicVars["Shaping"].BaseValue == 3);
+Check("C003 costs 0, can enter Dream", (int)cost.GetValue(rise)! == 0 && DreamService.CanEnterDream(rise));
 Check("C003 upgrade costs 0 and neither version grants Block", riseUp.EnergyCost.GetWithModifiers(CostModifiers.All) == 0 &&
     !rise.GainsBlock && !riseUp.GainsBlock);
 Check("C003 reduces Dream, then draws and gains Energy",
     CommonBatchChecks.Before(typeof(RiseAndShine), "OnPlay", "ReduceDream", "Draw") &&
     CommonBatchChecks.Before(typeof(RiseAndShine), "OnPlay", "Draw", "GainEnergy"));
-Check("C003 draws 2 cards on either version",
+Check("C003 reduces Dream by 1/2 and draws 2 cards on either version",
+    rise.DynamicVars["DreamReduction"].BaseValue == 1 && riseUp.DynamicVars["DreamReduction"].BaseValue == 2 &&
     rise.DynamicVars["DrawCount"].BaseValue == 2 && riseUp.DynamicVars["DrawCount"].BaseValue == 2);
 Check("all three Common Skills", new CardModel[] { catnap, silhouette, rise }.All(c => c.Type == CardType.Skill && c.Rarity == CardRarity.Common));
 Check("all three registered", new[] { typeof(Catnap), typeof(HerosSilhouette), typeof(RiseAndShine) }.All(t => t.GetCustomAttributesData().Any(a => a.AttributeType.Name == "RegisterCardAttribute")));
@@ -127,10 +130,10 @@ checks.AddRange(StatusDesignChecks.Run());
 checks.AddRange(AncientCardChecks.Run());
 var commonCosts = new (CardModel Card, int Base, int Upgraded)[]
 {
-    (new Catnap(), 1, 1), (new HerosSilhouette(), 0, 0), (new RiseAndShine(), 1, 0),
+    (new Catnap(), 1, 1), (new HerosSilhouette(), 0, 0), (new RiseAndShine(), 0, 0),
     (new Sleepwalking(), 1, 1), (new SweetDreams(), 0, 0), (new SpringMagic(), 1, 1),
     (new FleetingBloom(), 1, 1), (new PetalOffering(), 1, 1), (new PetalStroll(), 1, 1),
-    (new Rejuvenation(), 0, 0), (new PetalStrike(), 1, 1), (new Afterglow(), 1, 1),
+    (new Rejuvenation(), 0, 0), (new PetalStrike(), 1, 1), (new Afterglow(), 2, 2),
     (new Dreamguard(), 2, 2), (new SleepTight(), 1, 1), (new OnEdge(), 1, 1),
     (new GentleWake(), 1, 0), (new WakeOfDread(), 0, 0), (new PetalEdge(), 1, 1),
     (new PetalDrift(), 0, 0), (new AvalonSwordplay(), 2, 2)

@@ -20,7 +20,7 @@ public sealed class PetalShower : ModCardTemplate, IFallingFlowerCard
     public override string? CustomPortraitPath => "res://LadyAvalon/images/cards/C017_Petal Shower.png";
 
     public override bool GainsBlock => true;
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(5, ValueProp.Move)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(6, ValueProp.Move)];
 
     // Each callback is one native Block gain; never combine the grants.
     public static async Task GrantBlockForEachPetal(int consumedCount, Func<int, Task> gainBlock)

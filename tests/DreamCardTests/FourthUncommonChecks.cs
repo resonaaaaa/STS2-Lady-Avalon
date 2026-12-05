@@ -48,7 +48,7 @@ internal static class FourthUncommonChecks
         yield return ("U018 Wake of Dread damage 4/7 and newly numbered art",
             Values<WakeOfDread>("Damage", 4, 7) && WakeOfDread.DesignId == "U018" &&
             new WakeOfDread().CustomPortraitPath?.EndsWith("/U018_Wake of Dread.png", StringComparison.Ordinal) == true);
-        yield return ("U019 Block 7/9 and Shaping 2/3", Values<AvalonsBlessing>("Block", 7, 9) && Values<AvalonsBlessing>("Shaping", 2, 3));
+        yield return ("U019 Block 8/9 and Shaping 2/3", Values<AvalonsBlessing>("Block", 8, 9) && Values<AvalonsBlessing>("Shaping", 2, 3));
         yield return ("U020 damage 6/8", Values<CoordinatedAssault>("Damage", 6, 8));
         yield return ("U021 Energy 2/3", Values<NightBloom>("Energy", 2, 3));
         yield return ("U022 damage 8/11", Values<Cultivation>("Damage", 8, 11));

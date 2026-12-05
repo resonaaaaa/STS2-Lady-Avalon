@@ -17,7 +17,7 @@ public sealed class AvalonsBlessing : ModCardTemplate
     public AvalonsBlessing() : base(1, CardType.Skill, CardRarity.Uncommon, TargetType.Self, true) { }
     public override string? CustomPortraitPath => "res://LadyAvalon/images/cards/U019_Avalon's Blessing.png";
     public override bool GainsBlock => true;
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(7, ValueProp.Move), new DynamicVar("Shaping", 2)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(8, ValueProp.Move), new DynamicVar("Shaping", 2)];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
@@ -28,7 +28,7 @@ public sealed class AvalonsBlessing : ModCardTemplate
 
     protected override void OnUpgrade()
     {
-        DynamicVars.Block.UpgradeValueBy(2);
+        DynamicVars.Block.UpgradeValueBy(1);
         DynamicVars["Shaping"].UpgradeValueBy(1);
     }
 }

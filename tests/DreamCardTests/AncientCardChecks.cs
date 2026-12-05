@@ -40,15 +40,15 @@ internal static class AncientCardChecks
             !typeof(ParadiseInvitation).IsDefined(typeof(RegisterDustyTomeCardAttribute), false));
 
         var choice = new CardSelectorPrefs(new LocString("cards", "TEST"), 0, 2) { RequireManualConfirmation = true };
-        yield return ("Paradise Invitation is a zero-cost skill, blocks for 8 and accepts an optional multi-selection",
+        yield return ("Paradise Invitation is a zero-cost skill, blocks for 10 and accepts an optional multi-selection",
             invitation.Type == CardType.Skill && invitation.EnergyCost.GetWithModifiers(CostModifiers.All) == 0 &&
-            invitation.DynamicVars.Block.BaseValue == 8 && choice.MinSelect == 0 && choice.MaxSelect == 2 &&
+            invitation.DynamicVars.Block.BaseValue == 10 && choice.MinSelect == 0 && choice.MaxSelect == 2 &&
             CommonBatchChecks.Before(typeof(ParadiseInvitation), "OnPlay", "GainBlock", "FromHand") &&
             CommonBatchChecks.Before(typeof(ParadiseInvitation), "OnPlay", "FromHand", "ApplyDream"));
         _ = invitation.Keywords;
         NativeUpgrade.Apply(invitation);
-        yield return ("Paradise Invitation upgrades to 12 Block at zero cost",
-            invitation.DynamicVars.Block.BaseValue == 12 && invitation.EnergyCost.GetWithModifiers(CostModifiers.All) == 0);
+        yield return ("Paradise Invitation upgrades to 15 Block at zero cost",
+            invitation.DynamicVars.Block.BaseValue == 15 && invitation.EnergyCost.GetWithModifiers(CostModifiers.All) == 0);
 
         var initialKeywords = daydreamer.Keywords.Count;
         NativeUpgrade.Apply(daydreamer);

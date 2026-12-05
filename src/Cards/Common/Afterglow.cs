@@ -14,10 +14,10 @@ namespace LadyAvalon.Cards.Common;
 public sealed class Afterglow : ModCardTemplate, IDreamApplyingCard
 {
     public const string DesignId = "C012";
-    public Afterglow() : base(1, CardType.Skill, CardRarity.Common, TargetType.Self, true) { }
+    public Afterglow() : base(2, CardType.Skill, CardRarity.Common, TargetType.Self, true) { }
     public override string? CustomPortraitPath => "res://LadyAvalon/images/cards/C012_Afterglow.png";
     public override bool GainsBlock => true;
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(6, ValueProp.Move)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(11, ValueProp.Move)];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {

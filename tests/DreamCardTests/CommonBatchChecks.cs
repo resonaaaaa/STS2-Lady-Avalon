@@ -43,9 +43,8 @@ internal static class CommonBatchChecks
             if (card is SweetDreams)
             {
                 checks.Add(("Sweet Dreams: active Dream source cannot itself enter Dream", !DreamService.CanEnterDream(card)));
-                checks.Add(("Sweet Dreams: both Exhaust; upgrade adds Retain only",
-                    card.CanonicalKeywords.SequenceEqual([CardKeyword.Exhaust]) &&
-                    upgraded.Keywords.SetEquals([CardKeyword.Exhaust, CardKeyword.Retain])));
+                checks.Add(("Sweet Dreams: only the base version Exhausts",
+                    card.CanonicalKeywords.SequenceEqual([CardKeyword.Exhaust]) && upgraded.Keywords.Count == 0));
             }
             if (card is FleetingBloom)
                 checks.Add(("Fleeting Bloom: Petals 2/3 and Exhaust",
@@ -80,10 +79,10 @@ internal static class CommonBatchChecks
         var offeringUp = new PetalOffering();
         offeringUp.AfterCreated();
         NativeUpgrade.Apply(offeringUp);
-        checks.Add(("C008: Petal Offering is a registered Common Skill with Nightmare 5/8",
+        checks.Add(("C008: Petal Offering is a registered Common Skill with Nightmare 5/9",
             PetalOffering.DesignId == "C008" && offering.Type == CardType.Skill &&
             offering.Rarity == CardRarity.Common && offering.DynamicVars["Nightmare"].BaseValue == 5 &&
-            offeringUp.DynamicVars["Nightmare"].BaseValue == 8 &&
+            offeringUp.DynamicVars["Nightmare"].BaseValue == 9 &&
             typeof(PetalOffering).GetCustomAttributesData().Any(a => a.AttributeType.Name == "RegisterCardAttribute")));
         checks.Add(("C008: Petal Offering can enter Dream and neither version Exhausts",
             DreamService.CanEnterDream(offering) && !offering.Keywords.Contains(CardKeyword.Exhaust) &&
@@ -110,7 +109,7 @@ internal static class CommonBatchChecks
                 c.GetType().GetCustomAttributesData().Any(a => a.AttributeType.Name == "RegisterCardAttribute")) &&
             (int)energy.GetValue(stroll)! == 1 && (int)energy.GetValue(rejuvenation)! == 0 &&
             strollUp.EnergyCost.GetWithModifiers(CostModifiers.All) == 1));
-        checks.Add(("C009: generate 2/3 Petals", stroll.DynamicVars["Petals"].BaseValue == 2 && strollUp.DynamicVars["Petals"].BaseValue == 3));
+        checks.Add(("C009: generate 2 Petals in both versions", stroll.DynamicVars["Petals"].BaseValue == 2 && strollUp.DynamicVars["Petals"].BaseValue == 2));
         checks.Add(("C009: draw 1/2", stroll.DynamicVars["StrollDraw"].BaseValue == 1 && strollUp.DynamicVars["StrollDraw"].BaseValue == 2));
         checks.Add(("U022: duration stacks and the turn-start hook contains one generation call",
             power.StackType.ToString() == "Counter" &&

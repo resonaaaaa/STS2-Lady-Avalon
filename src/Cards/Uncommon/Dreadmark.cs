@@ -9,7 +9,6 @@ using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.ValueProps;
-using STS2RitsuLib.Cards.DynamicVars;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Scaffolding.Content;
 using STS2RitsuLib.Scaffolding.Content.Patches;
@@ -33,7 +32,8 @@ public sealed class Dreadmark : ModCardTemplate
             RuntimeAssetRefreshCoordinator.RequestCardsWhere(c => ReferenceEquals(c, card));
         };
     }
-    public static int DebuffAmount(CardModel card) => Enhanced.GetValueOrDefault(card) ? 2 : 1;
+    public static int DebuffAmount(CardModel card) =>
+        (int)card.DynamicVars[Enhanced.GetValueOrDefault(card) ? "AwakenedDebuff" : "Debuff"].BaseValue;
     internal static void RecordAwakening(CardModel card) => Enhanced.Set(card, true);
     internal static void ConsumeAwakening(CardModel card)
     {
@@ -42,15 +42,16 @@ public sealed class Dreadmark : ModCardTemplate
     }
     public Dreadmark() : base(1, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy, true) { }
     public override string? CustomPortraitPath => "res://LadyAvalon/images/cards/U002_Dreadmark.png";
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(9, ValueProp.Move),
-        new ComputedDynamicVar("Debuff", 1, static card => card is null ? 1 : DebuffAmount(card), null)];
+    protected override IEnumerable<DynamicVar> CanonicalVars =>
+        [new DamageVar(8, ValueProp.Move), new DynamicVar("Debuff", 1), new DynamicVar("AwakenedDebuff", 2)];
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
         var target = cardPlay.Target ?? throw new InvalidOperationException("Dreadmark requires an enemy target.");
         var amount = DebuffAmount(this);
+        var hadNightmare = NightmareService.GetNightmare(target) > 0;
         await DamageCmd.Attack(DynamicVars.Damage.BaseValue).FromCard(this, cardPlay).Targeting(target)
             .WithHitFx("vfx/vfx_attack_slash", null, null).Execute(choiceContext);
-        if (!CombatManager.Instance.IsOverOrEnding && target.IsAlive && NightmareService.GetNightmare(target) > 0)
+        if (hadNightmare && target.IsAlive && !CombatManager.Instance.IsOverOrEnding)
         {
             await PowerCmd.Apply<WeakPower>(choiceContext, target, amount, Owner.Creature, this);
             if (target.IsAlive) await PowerCmd.Apply<VulnerablePower>(choiceContext, target, amount, Owner.Creature, this);
@@ -58,5 +59,10 @@ public sealed class Dreadmark : ModCardTemplate
         ConsumeAwakening(this);
         RuntimeAssetRefreshCoordinator.RequestCardsWhere(c => ReferenceEquals(c, this));
     }
-    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(3);
+    protected override void OnUpgrade()
+    {
+        DynamicVars.Damage.UpgradeValueBy(2);
+        DynamicVars["Debuff"].UpgradeValueBy(1);
+        DynamicVars["AwakenedDebuff"].UpgradeValueBy(1);
+    }
 }

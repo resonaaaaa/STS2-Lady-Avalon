@@ -5,6 +5,7 @@ using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Nodes.Combat;
 using MegaCrit.Sts2.Core.Random;
@@ -19,7 +20,7 @@ public sealed class Transpose : ModCardTemplate
     public const string DesignId = "U034";
     public Transpose() : base(1, CardType.Skill, CardRarity.Uncommon, TargetType.Self, true) { }
     public override string? CustomPortraitPath => "res://LadyAvalon/images/cards/U034_Transpose.png";
-    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new DynamicVar("SampleSize", 3)];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
@@ -33,7 +34,8 @@ public sealed class Transpose : ModCardTemplate
         if (CombatManager.Instance.IsOverOrEnding || selectedHand.SingleOrDefault() is not { } outgoing ||
             !hand.Cards.Contains(outgoing) || !DreamService.IsAsleep(outgoing)) return;
 
-        var options = SampleDrawPile(draw.Cards, combat.RunState.Rng.CombatCardSelection);
+        var options = SampleDrawPile(draw.Cards, combat.RunState.Rng.CombatCardSelection,
+            (int)DynamicVars["SampleSize"].BaseValue);
         if (options.Count == 0) return;
         var prompt = new LocString("cards", Id.Entry + ".drawSelectionScreenPrompt");
         var selectedDraw = await CardSelectCmd.FromSimpleGrid(choiceContext, options, Owner, new CardSelectorPrefs(prompt, 1));
@@ -67,12 +69,12 @@ public sealed class Transpose : ModCardTemplate
         RefreshHandSlot(incoming);
     }
 
-    internal static IReadOnlyList<CardModel> SampleDrawPile(IReadOnlyList<CardModel> pile, Rng rng)
+    internal static IReadOnlyList<CardModel> SampleDrawPile(IReadOnlyList<CardModel> pile, Rng rng, int count)
     {
-        if (pile.Count <= 3) return pile.ToArray();
+        if (pile.Count <= count) return pile.ToArray();
 
         var remaining = pile.ToList();
-        var options = new CardModel[3];
+        var options = new CardModel[count];
         for (var i = 0; i < options.Length; i++)
         {
             var index = rng.NextInt(remaining.Count);
@@ -103,5 +105,5 @@ public sealed class Transpose : ModCardTemplate
         hand.RefreshLayout();
     }
 
-    protected override void OnUpgrade() => RemoveKeyword(CardKeyword.Exhaust);
+    protected override void OnUpgrade() => DynamicVars["SampleSize"].UpgradeValueBy(2);
 }

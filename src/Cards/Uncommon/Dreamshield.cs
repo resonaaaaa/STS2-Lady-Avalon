@@ -20,7 +20,7 @@ public sealed class Dreamshield : ModCardTemplate
 
     public override string? CustomPortraitPath => "res://LadyAvalon/images/cards/U008_Dreamshield.png";
     public override bool GainsBlock => true;
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(7, ValueProp.Move)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(8, ValueProp.Move)];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {

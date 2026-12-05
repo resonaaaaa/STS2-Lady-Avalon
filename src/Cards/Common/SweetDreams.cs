@@ -17,7 +17,7 @@ public sealed class SweetDreams : ModCardTemplate, IDreamApplyingCard
     public override string? CustomPortraitPath => "res://LadyAvalon/images/cards/C005_Sweet Dreams.tres";
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
 
-    protected override void OnUpgrade() => AddKeyword(CardKeyword.Retain);
+    protected override void OnUpgrade() => RemoveKeyword(CardKeyword.Exhaust);
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {

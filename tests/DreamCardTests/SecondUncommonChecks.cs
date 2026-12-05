@@ -40,13 +40,13 @@ internal static class SecondUncommonChecks
         yield return ("Silent Petals: Block then Falling Flower then Energy",
             CommonBatchChecks.Before(typeof(SilentPetals), "OnPlay", "GainBlock", "ConsumeAllPetalsInHand") &&
             CommonBatchChecks.Before(typeof(SilentPetals), "OnPlay", "ConsumeAllPetalsInHand", "GainEnergy"));
-        yield return ("Rousing Blow: 14/18 damage and can enter Dream",
-            cards[1].Base.DynamicVars.Damage.BaseValue == 14 && cards[1].Upgraded.DynamicVars.Damage.BaseValue == 18 &&
+        yield return ("Rousing Blow: 15/19 damage and can enter Dream",
+            cards[1].Base.DynamicVars.Damage.BaseValue == 15 && cards[1].Upgraded.DynamicVars.Damage.BaseValue == 19 &&
             DreamService.CanEnterDream(cards[1].Base));
         yield return ("Rousing Blow: native attack resolves before the awakening",
             CommonBatchChecks.Before(typeof(RousingBlow), "OnPlay", "Execute", "ReduceDream"));
-        yield return ("Dreamshield: 7/9 Block per grant",
-            cards[2].Base.DynamicVars.Block.BaseValue == 7 && cards[2].Upgraded.DynamicVars.Block.BaseValue == 9);
+        yield return ("Dreamshield: 8/10 Block per grant",
+            cards[2].Base.DynamicVars.Block.BaseValue == 8 && cards[2].Upgraded.DynamicVars.Block.BaseValue == 10);
         yield return ("Phantasm: both versions Exhaust",
             cards[3].Base.Keywords.Contains(CardKeyword.Exhaust) && cards[3].Upgraded.Keywords.Contains(CardKeyword.Exhaust));
         yield return ("Phantasm: selects canonicals from the character pool, upgrades the new instance before generation",

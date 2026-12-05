@@ -19,7 +19,7 @@ public sealed class ParadiseInvitation : ModCardTemplate, IDreamApplyingCard
     public override string? CustomPortraitPath => "res://LadyAvalon/images/cards/ANCIENT-01_Paradise Invitation.tres";
     public override bool GainsBlock => true;
     public override bool CanBeGeneratedInCombat => false;
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(8, ValueProp.Move)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(10, ValueProp.Move)];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
@@ -40,5 +40,5 @@ public sealed class ParadiseInvitation : ModCardTemplate, IDreamApplyingCard
         }
     }
 
-    protected override void OnUpgrade() => DynamicVars.Block.UpgradeValueBy(4);
+    protected override void OnUpgrade() => DynamicVars.Block.UpgradeValueBy(5);
 }

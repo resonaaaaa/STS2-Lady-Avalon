@@ -24,9 +24,5 @@ public sealed class PetalStroll : ModCardTemplate
             await PetalService.AddPetalsToHand(Owner, (int)DynamicVars["Petals"].BaseValue, this);
     }
 
-    protected override void OnUpgrade()
-    {
-        DynamicVars["StrollDraw"].UpgradeValueBy(1);
-        DynamicVars["Petals"].UpgradeValueBy(1);
-    }
+    protected override void OnUpgrade() => DynamicVars["StrollDraw"].UpgradeValueBy(1);
 }

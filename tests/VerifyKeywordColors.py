@@ -8,6 +8,7 @@ for language, awakening, flower in [('zhs', '梦醒', '落花'), ('eng', 'Awaken
     for key, text in cards.items():
         if not key.endswith('.description'):
             continue
+        assert not re.search(r'\{\[[^\]]+\]', text), key
         if flower in text:
             assert f'[blue][b]{flower}[/b][/blue]' in text, key
         if awakening in text:

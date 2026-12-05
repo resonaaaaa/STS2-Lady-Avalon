@@ -19,7 +19,7 @@ internal static class LaterCommonChecks
         var cost = typeof(CardModel).GetProperty("CanonicalEnergyCost", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)!;
         foreach (var (type, energy, kind, dreamable) in new[]
         {
-            (typeof(Afterglow), 1, CardType.Skill, false), (typeof(Dreamguard), 2, CardType.Attack, true),
+            (typeof(Afterglow), 2, CardType.Skill, false), (typeof(Dreamguard), 2, CardType.Attack, true),
             (typeof(SleepTight), 1, CardType.Skill, true), (typeof(OnEdge), 1, CardType.Skill, true),
             (typeof(GentleWake), 1, CardType.Skill, true), (typeof(PetalShower), 1, CardType.Skill, true),
             (typeof(PetalEdge), 1, CardType.Attack, true)
@@ -33,19 +33,22 @@ internal static class LaterCommonChecks
                 type.GetCustomAttributesData().Any(a => a.AttributeType.Name == "RegisterCardAttribute")));
             checks.Add(($"{type.Name}: Dream eligibility", DreamService.CanEnterDream(card) == dreamable));
             checks.Add(($"{type.Name}: not a Petal, no Exhaust", !PetalIdentity.IsPetal(card) && !card.CanonicalKeywords.Contains(CardKeyword.Exhaust)));
-            if (card is Afterglow) checks.Add(("Afterglow Block 6/9", card.DynamicVars.Block.BaseValue == 6 && up.DynamicVars.Block.BaseValue == 9));
+            if (card is Afterglow) checks.Add(("Afterglow Block 11/14", card.DynamicVars.Block.BaseValue == 11 && up.DynamicVars.Block.BaseValue == 14));
             if (card is Dreamguard) checks.Add(("Dreamguard damage per hit 7/10", card.DynamicVars.Damage.BaseValue == 7 && up.DynamicVars.Damage.BaseValue == 10));
-            if (card is SleepTight) checks.Add(("Sleep Tight Block 6/8 and Strength loss 1/2", card.DynamicVars.Block.BaseValue == 6 && up.DynamicVars.Block.BaseValue == 8 && card.DynamicVars["StrengthLoss"].BaseValue == 1 && up.DynamicVars["StrengthLoss"].BaseValue == 2));
-            if (card is OnEdge) checks.Add(("On Edge adds 11/14 Nightmare", card.DynamicVars["Nightmare"].BaseValue == 11 && up.DynamicVars["Nightmare"].BaseValue == 14));
+            if (card is SleepTight) checks.Add(("Sleep Tight Block 7/9 and Strength loss 1/2", card.DynamicVars.Block.BaseValue == 7 && up.DynamicVars.Block.BaseValue == 9 && card.DynamicVars["StrengthLoss"].BaseValue == 1 && up.DynamicVars["StrengthLoss"].BaseValue == 2));
+            if (card is OnEdge) checks.Add(("On Edge applies 9/12 Nightmare and 1/2 Weak", card.DynamicVars["Nightmare"].BaseValue == 9 &&
+                up.DynamicVars["Nightmare"].BaseValue == 12 && card.DynamicVars["Weak"].BaseValue == 1 && up.DynamicVars["Weak"].BaseValue == 2 &&
+                CommonBatchChecks.Before(typeof(OnEdge), "OnPlay", "GetNightmare", "ApplyNightmare") &&
+                CommonBatchChecks.Before(typeof(OnEdge), "OnPlay", "ApplyNightmare", "Apply")));
             if (card is GentleWake)
             {
                 checks.Add(("Gentle Wake reduces 2/3 layers", card.DynamicVars["DreamReduction"].BaseValue == 2 && up.DynamicVars["DreamReduction"].BaseValue == 3));
                 checks.Add(("Gentle Wake upgrade costs 0", up.EnergyCost.GetWithModifiers(CostModifiers.All) == 0));
             }
             if (card is PetalShower shower)
-                checks.Add(("C017 Petal Shower Block 5/7 and newly numbered art",
-                    PetalShower.DesignId == "C017" && card.DynamicVars.Block.BaseValue == 5 &&
-                    up.DynamicVars.Block.BaseValue == 7 &&
+                checks.Add(("C017 Petal Shower Block 6/8 and newly numbered art",
+                    PetalShower.DesignId == "C017" && card.DynamicVars.Block.BaseValue == 6 &&
+                    up.DynamicVars.Block.BaseValue == 8 &&
                     shower.CustomPortraitPath?.EndsWith("/C017_Petal Shower.png", StringComparison.Ordinal) == true));
             if (card is PetalEdge)
             {
