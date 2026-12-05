@@ -32,7 +32,7 @@ public sealed class LatentPower : ModCardTemplate
 
     protected override void OnUpgrade()
     {
-        DynamicVars.Damage.UpgradeValueBy(5);
+        DynamicVars.Damage.UpgradeValueBy(4);
         DynamicVars.Energy.UpgradeValueBy(1);
     }
 }

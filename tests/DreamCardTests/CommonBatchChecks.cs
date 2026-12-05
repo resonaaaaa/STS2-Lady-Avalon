@@ -13,10 +13,11 @@ internal static class CommonBatchChecks
     public static async Task<IEnumerable<(string Name, bool Passed)>> Run()
     {
         var checks = new List<(string, bool)>();
+        static bool IsFallingFlower(CardModel card) => card.GetType().GetInterface("IFallingFlowerCard") is not null;
         foreach (var (type, damage, upgradedDamage, cost) in new[]
         {
             (typeof(Sleepwalking), 6, 7, 1), (typeof(SweetDreams), 0, 0, 0),
-            (typeof(FleetingBloom), 12, 15, 1), (typeof(Cultivation), 8, 11, 1)
+            (typeof(FleetingBloom), 9, 12, 1), (typeof(Cultivation), 8, 11, 1)
         })
         {
             var card = (CardModel)Activator.CreateInstance(type)!;
@@ -47,9 +48,9 @@ internal static class CommonBatchChecks
                     card.CanonicalKeywords.SequenceEqual([CardKeyword.Exhaust]) && upgraded.Keywords.Count == 0));
             }
             if (card is FleetingBloom)
-                checks.Add(("Fleeting Bloom: Petals 2/3 and Exhaust",
-                    card.DynamicVars["Petals"].BaseValue == 2 && upgraded.DynamicVars["Petals"].BaseValue == 3 &&
-                    card.CanonicalKeywords.Contains(CardKeyword.Exhaust)));
+                checks.Add(("Fleeting Bloom: Falling Flower and no Exhaust on either version",
+                    IsFallingFlower(card) && !card.Keywords.Contains(CardKeyword.Exhaust) &&
+                    !upgraded.Keywords.Contains(CardKeyword.Exhaust)));
             if (card is Cultivation)
                 checks.Add(("Cultivation: no Exhaust", !card.CanonicalKeywords.Contains(CardKeyword.Exhaust)));
         }
@@ -61,8 +62,10 @@ internal static class CommonBatchChecks
             Before(typeof(Sleepwalking), "OnPlay", "ApplyNightmare", "IsReady") &&
             Before(typeof(Sleepwalking), "OnPlay", "IsReady", "Draw") &&
             Before(typeof(Sleepwalking), "OnPlay", "Draw", "Consume")));
-        checks.Add(("Fleeting Bloom: attack Execute precedes Petal generation",
-            Before(typeof(FleetingBloom), "OnPlay", "Execute", "AddPetalsToHand")));
+        checks.Add(("Fleeting Bloom: attack, then Falling Flower, then Energy",
+            Before(typeof(FleetingBloom), "OnPlay", "Execute", "ConsumeAllPetalsInHand") &&
+            Before(typeof(FleetingBloom), "OnPlay", "ConsumeAllPetalsInHand", "GainEnergy") &&
+            !Calls(typeof(FleetingBloom), "OnPlay").Contains("AddPetalsToHand")));
         checks.Add(("Cultivation: attack Execute precedes delayed Power application",
             Before(typeof(Cultivation), "OnPlay", "Execute", "Apply")));
         checks.Add(("Cultivation: remove pending state before generating Petals",
@@ -108,17 +111,27 @@ internal static class CommonBatchChecks
                 c.Rarity == CardRarity.Common &&
                 c.GetType().GetCustomAttributesData().Any(a => a.AttributeType.Name == "RegisterCardAttribute")) &&
             (int)energy.GetValue(stroll)! == 1 && (int)energy.GetValue(rejuvenation)! == 0 &&
-            strollUp.EnergyCost.GetWithModifiers(CostModifiers.All) == 1));
-        checks.Add(("C009: generate 2 Petals in both versions", stroll.DynamicVars["Petals"].BaseValue == 2 && strollUp.DynamicVars["Petals"].BaseValue == 2));
-        checks.Add(("C009: draw 1/2", stroll.DynamicVars["StrollDraw"].BaseValue == 1 && strollUp.DynamicVars["StrollDraw"].BaseValue == 2));
+            strollUp.EnergyCost.GetWithModifiers(CostModifiers.All) == 0));
+        checks.Add(("C009 has Falling Flower and C010 does not",
+            IsFallingFlower(stroll) && !IsFallingFlower(rejuvenation)));
+        checks.Add(("C010 discards up to 3/4 cards",
+            rejuvenation.DynamicVars["DiscardLimit"].BaseValue == 3 &&
+            rejuvenationUp.DynamicVars["DiscardLimit"].BaseValue == 4));
         checks.Add(("U022: duration stacks and the turn-start hook contains one generation call",
             power.StackType.ToString() == "Counter" &&
             Calls(typeof(CultivationPower), "AfterSideTurnStart").Count(call => call == "AddPetalsToHand") == 1));
         checks.Add(("C009: neither version Exhausts", !stroll.Keywords.Contains(CardKeyword.Exhaust) && !strollUp.Keywords.Contains(CardKeyword.Exhaust)));
-        checks.Add(("C010: upgrade adds Retain, both Exhaust", rejuvenation.CanonicalKeywords.SequenceEqual([CardKeyword.Exhaust]) && rejuvenationUp.Keywords.SetEquals([CardKeyword.Exhaust, CardKeyword.Retain])));
+        checks.Add(("C010: neither version Exhausts or Retains", rejuvenation.Keywords.Count == 0 && rejuvenationUp.Keywords.Count == 0));
         checks.Add(("C009/C010: eligible for Dream", DreamService.CanEnterDream(stroll) && DreamService.CanEnterDream(rejuvenation)));
-        checks.Add(("C009: native draw precedes generation", Before(typeof(PetalStroll), "OnPlay", "Draw", "AddPetalsToHand")));
-        checks.Add(("C010: consume old Petals before generating new ones", Before(typeof(Rejuvenation), "OnPlay", "ConsumeAllPetalsInHand", "AddPetalsToHand")));
+        var strollCalls = Calls(typeof(PetalStroll), "OnPlay");
+        var fallingFlower = strollCalls.IndexOf("ConsumeAllPetalsInHand");
+        checks.Add(("C009: Falling Flower resolves between the base and additional draws",
+            strollCalls.IndexOf("Draw") >= 0 && strollCalls.IndexOf("Draw") < fallingFlower &&
+            fallingFlower < strollCalls.LastIndexOf("Draw") && !strollCalls.Contains("AddPetalsToHand")));
+        checks.Add(("C010: choose and discard cards before counting discard history and generating Petals",
+            Before(typeof(Rejuvenation), "OnPlay", "FromHand", "Discard") &&
+            Before(typeof(Rejuvenation), "OnPlay", "Discard", "Skip") &&
+            Before(typeof(Rejuvenation), "OnPlay", "Skip", "AddPetalsToHand")));
         checks.Add(("C011: count enemies actually hit after the attack, then generate Petals",
             Before(typeof(PetalStrike), "OnPlay", "Execute", "CountEnemiesHit") &&
             Before(typeof(PetalStrike), "OnPlay", "CountEnemiesHit", "AddPetalsToHand")));

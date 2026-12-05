@@ -12,7 +12,7 @@ internal static class FirstUncommonChecks
         var checks = new List<(string, bool)>();
         var cost = typeof(CardModel).GetProperty("CanonicalEnergyCost", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)!;
         foreach (var (type, energy, kind, rarity) in new[] {
-            (typeof(PetalDrift),0,CardType.Attack,CardRarity.Common),
+            (typeof(PetalDrift),0,CardType.Skill,CardRarity.Common),
             (typeof(AvalonSwordplay),2,CardType.Attack,CardRarity.Common),
             (typeof(SleeplessNight),2,CardType.Skill,CardRarity.Uncommon),
             (typeof(Dreadmark),1,CardType.Attack,CardRarity.Uncommon),
@@ -27,10 +27,10 @@ internal static class FirstUncommonChecks
                 card.Type == kind && card.Rarity == rarity && type.GetCustomAttributesData().Any(a => a.AttributeType.Name == "RegisterCardAttribute")));
             checks.Add(($"{type.Name}: Dream eligibility and no Exhaust", DreamService.CanEnterDream(card) == (kind != CardType.Power) && !card.CanonicalKeywords.Contains(CardKeyword.Exhaust)));
             if (card is PetalDrift)
-                checks.Add(("Petal Drift targets one enemy and deals 9/12 damage",
-                    card.TargetType == TargetType.AnyEnemy && up.TargetType == TargetType.AnyEnemy &&
-                    card.DynamicVars.Damage.BaseValue == 9 && up.DynamicVars.Damage.BaseValue == 12 &&
-                    !card.GainsBlock && !up.GainsBlock));
+                checks.Add(("C019 Petal Traveler is a self Skill granting 6/9 Block",
+                    card.TargetType == TargetType.Self && up.TargetType == TargetType.Self &&
+                    card.DynamicVars.Block.BaseValue == 6 && up.DynamicVars.Block.BaseValue == 9 &&
+                    card.GainsBlock && up.GainsBlock));
             if (card is AvalonSwordplay) checks.Add(("Avalon Swordplay damage 12/15", card.DynamicVars.Damage.BaseValue == 12 && up.DynamicVars.Damage.BaseValue == 15));
             if (card is SleeplessNight) checks.Add(("Sleepless Night Nightmare 20/25", card.DynamicVars["Nightmare"].BaseValue == 20 && up.DynamicVars["Nightmare"].BaseValue == 25));
             if (card is Dreadmark) checks.Add(("Dreadmark damage 8/10", card.DynamicVars.Damage.BaseValue == 8 && up.DynamicVars.Damage.BaseValue == 10));
@@ -60,9 +60,9 @@ internal static class FirstUncommonChecks
         checks.Add(("Dreadmark repeated awakenings remain fixed at 2", Dreadmark.DebuffAmount(a) == 2));
         consume.Invoke(null, [a]);
         checks.Add(("Dreadmark next play clears enhancement", Dreadmark.DebuffAmount(a) == 1));
-        checks.Add(("Petal Drift attack precedes discard generation",
-            CommonBatchChecks.Before(typeof(PetalDrift), "OnPlay", "Execute", "AddPetalsToDiscard") &&
-            !CommonBatchChecks.Calls(typeof(PetalDrift), "OnPlay").Intersect(["AddPetalsToHand", "ConsumeAllPetalsInHand", "GainBlock"]).Any()));
+        checks.Add(("Petal Traveler grants Block before generating into hand",
+            CommonBatchChecks.Before(typeof(PetalDrift), "OnPlay", "GainBlock", "AddPetalsToHand") &&
+            !CommonBatchChecks.Calls(typeof(PetalDrift), "OnPlay").Intersect(["AddPetalsToDiscard", "ConsumeAllPetalsInHand", "Execute"]).Any()));
         checks.Add(("Dreadmark records Nightmare before attacking and applies debuffs afterward",
             CommonBatchChecks.Before(typeof(Dreadmark), "OnPlay", "GetNightmare", "Execute") &&
             CommonBatchChecks.Before(typeof(Dreadmark), "OnPlay", "Execute", "Apply")));

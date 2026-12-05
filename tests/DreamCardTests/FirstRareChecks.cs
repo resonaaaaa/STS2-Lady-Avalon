@@ -9,6 +9,7 @@ using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.Models;
+using STS2RitsuLib.Cards.DynamicVars;
 
 internal static class FirstRareChecks
 {
@@ -125,12 +126,20 @@ internal static class FirstRareChecks
         var history = typeof(LatentPower).Assembly.GetType("LadyAvalon.Mechanics.Dream.DreamAwakeningHistory")!;
         history.GetMethod("Register", InternalStatic)!.Invoke(null, null);
         var publish = typeof(DreamEvents).GetMethod("PublishAwakened", InternalStatic)!;
-        var getCount = history.GetMethod("GetCount", InternalStatic)!;
-        int Awakened(ICombatState state) => (int)getCount.Invoke(null, [state])!;
+        var (thousandfold, thousandfoldUp) = cards[typeof(ThousandfoldAwakening)];
+        decimal Preview(CardModel card) => ((ComputedDynamicVar)card.DynamicVars["AttackCount"]).Calculate();
+        yield return ("R003 displays one base attack outside combat", Preview(thousandfold) == 1);
+        Field(typeof(AbstractModel), "<IsMutable>k__BackingField", thousandfold, true);
+        Field(typeof(CardModel), "_owner", thousandfold, player);
+        Field(typeof(CardModel), "_owner", thousandfoldUp, player);
+        yield return ("R003 displays one attack before any awakening", Preview(thousandfold) == 1);
         publish.Invoke(null, [latent, new DreamState()]);
         publish.Invoke(null, [latent, new DreamState()]);
-        yield return ("R003 repeat awakenings count and separate combats start at zero",
-            Awakened(combat) == 2 && Awakened(Bare<CombatState>()) == 0);
+        yield return ("R003 displays three attacks after two awakenings in either version",
+            Preview(thousandfold) == 3 && Preview(thousandfoldUp) == 3 &&
+            CommonBatchChecks.Before(typeof(ThousandfoldAwakening), "OnPlay", "AttackCount", "WithHitCount"));
+        Field(typeof(Creature), "<CombatState>k__BackingField", owner, Bare<CombatState>());
+        yield return ("R003 displays one attack again in a different combat", Preview(thousandfold) == 1);
 
         bool Values<T>(string name, int baseValue, int upValue)
         {

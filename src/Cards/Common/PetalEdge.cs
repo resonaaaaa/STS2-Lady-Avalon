@@ -9,27 +9,45 @@ using MegaCrit.Sts2.Core.ValueProps;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Scaffolding.Content;
 using STS2RitsuLib.Scaffolding.Content.Patches;
+using STS2RitsuLib.Utils;
 
 namespace LadyAvalon.Cards.Common;
 
 [RegisterCard(typeof(LadyAvalonCardPool))]
 public sealed class PetalEdge : ModCardTemplate, IFallingFlowerCard
 {
-    public const string DesignId = "C018";
-    public PetalEdge() : base(1, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy, true) { }
-    public override string? CustomPortraitPath => "res://LadyAvalon/images/cards/C018_Petal Edge.tres";
+    public const string DesignId = "U023";
+    private static readonly SavedAttachedState<CardModel, int> AddedDamage = new("LadyAvalonPetalEdgeAddedDamage", () => 0);
+
+    internal static void Initialize() => _ = AddedDamage;
+
+    public PetalEdge() : base(1, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy, true) { }
+    public override string? CustomPortraitPath => "res://LadyAvalon/images/cards/U023_Petal Edge.tres";
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
-        new CalculationBaseVar(7),
-        new ExtraDamageVar(3),
-        new CalculatedDamageVar(ValueProp.Move).WithMultiplier(static (card, _) =>
-            !card.IsMutable || card.Owner?.PlayerCombatState is null
-                ? 0
-                : PileType.Hand.GetPile(card.Owner).Cards.Count(PetalIdentity.IsPetal))
+        new CalculationBaseVar(8),
+        new ExtraDamageVar(1),
+        new DynamicVar("DamagePerPetal", 3),
+        new CalculatedDamageVar(ValueProp.Move).WithMultiplier(static (card, _) => ((PetalEdge)card).PreviewBonusDamage())
     ];
 
-    internal decimal DamageForPetals(int consumed) =>
-        DynamicVars["CalculationBase"].BaseValue + DynamicVars["ExtraDamage"].BaseValue * consumed;
+    private int DamagePerPetal => (int)DynamicVars["DamagePerPetal"].BaseValue;
+
+    private int PreviewBonusDamage()
+    {
+        var accumulated = AddedDamage.GetValueOrDefault(this);
+        if (!IsMutable || Owner?.PlayerCombatState is null) return accumulated;
+
+        var count = PileType.Hand.GetPile(Owner).Cards.Count(PetalIdentity.IsPetal);
+        return checked(accumulated + count * DamagePerPetal);
+    }
+
+    internal decimal AddDamageForPetals(int consumed)
+    {
+        var accumulated = checked(AddedDamage.GetValueOrDefault(this) + consumed * DamagePerPetal);
+        if (consumed > 0) AddedDamage.Set(this, accumulated);
+        return DynamicVars["CalculationBase"].BaseValue + accumulated;
+    }
 
     public override Task AfterCardChangedPiles(CardModel card, PileType oldPileType, AbstractModel? clonedBy)
     {
@@ -45,13 +63,16 @@ public sealed class PetalEdge : ModCardTemplate, IFallingFlowerCard
     {
         var target = cardPlay.Target ?? throw new InvalidOperationException("Petal Edge requires an enemy target.");
         var consumed = await FallingFlowerService.ConsumeAllPetalsInHand(Owner, choiceContext, this);
+        var damage = AddDamageForPetals(consumed);
+        if (consumed > 0)
+            RuntimeAssetRefreshCoordinator.RequestCardsWhere(candidate => ReferenceEquals(candidate, this));
         if (CombatManager.Instance.IsOverOrEnding || !target.IsAlive) return;
-        await DamageCmd.Attack(DamageForPetals(consumed)).FromCard(this, cardPlay)
+        await DamageCmd.Attack(damage).FromCard(this, cardPlay)
             .Targeting(target).WithHitFx("vfx/vfx_attack_slash", null, null).Execute(choiceContext);
     }
     protected override void OnUpgrade()
     {
         DynamicVars["CalculationBase"].UpgradeValueBy(2);
-        DynamicVars["ExtraDamage"].UpgradeValueBy(1);
+        DynamicVars["DamagePerPetal"].UpgradeValueBy(1);
     }
 }

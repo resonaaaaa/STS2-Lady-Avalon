@@ -17,7 +17,7 @@ public sealed class PetalStrike : ModCardTemplate
     public const string DesignId = "C011";
     public PetalStrike() : base(1, CardType.Attack, CardRarity.Common, TargetType.AllEnemies, true) { }
 
-    public override string? CustomPortraitPath => "res://LadyAvalon/images/cards/C011_Petal Strike.tres";
+    public override string? CustomPortraitPath => "res://LadyAvalon/images/cards/C011_Petal Drift.tres";
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
         [new DamageVar(8, ValueProp.Move)];

@@ -22,7 +22,6 @@ internal static class FourthUncommonChecks
             (typeof(CoordinatedAssault), CardType.Attack, 0, true, [], []),
             (typeof(NightBloom), CardType.Skill, 0, false, [], []),
             (typeof(Cultivation), CardType.Attack, 1, false, [], []),
-            (typeof(KickThemWhileDown), CardType.Skill, 0, false, [CardKeyword.Exhaust], [CardKeyword.Exhaust]),
             (typeof(DreamCocoon), CardType.Power, 1, false, [], [CardKeyword.Innate]),
             (typeof(LucidAwakening), CardType.Power, 1, false, [], [])
         };
@@ -44,7 +43,7 @@ internal static class FourthUncommonChecks
         }
 
         yield return ("U016 damage 7/10", Values<FallenPetals>("PetalDamage", 7, 10));
-        yield return ("U017 damage 14/19 and Energy 3/4", Values<LatentPower>("Damage", 14, 19) && Values<LatentPower>("Energy", 3, 4));
+        yield return ("U017 damage 14/18 and Energy 3/4", Values<LatentPower>("Damage", 14, 18) && Values<LatentPower>("Energy", 3, 4));
         yield return ("U018 Wake of Dread damage 4/7 and newly numbered art",
             Values<WakeOfDread>("Damage", 4, 7) && WakeOfDread.DesignId == "U018" &&
             new WakeOfDread().CustomPortraitPath?.EndsWith("/U018_Wake of Dread.png", StringComparison.Ordinal) == true);
@@ -52,7 +51,6 @@ internal static class FourthUncommonChecks
         yield return ("U020 damage 6/8", Values<CoordinatedAssault>("Damage", 6, 8));
         yield return ("U021 Energy 2/3", Values<NightBloom>("Energy", 2, 3));
         yield return ("U022 damage 8/11", Values<Cultivation>("Damage", 8, 11));
-        yield return ("U023 Vulnerable 2/3", Values<KickThemWhileDown>("Vulnerable", 2, 3));
 
         var hits = typeof(CoordinatedAssault).GetMethod("HitCount", StaticInternal)!;
         yield return ("U020: at 0 Energy only the awakened copy hits, exactly twice",
@@ -93,7 +91,7 @@ internal static class FourthUncommonChecks
         yield return ("U021: both Petal addition and Petal transformation consult the generation lock",
             CommonBatchChecks.Before(typeof(PetalService), "AddPetalCardsToPile", "IsGenerationBlocked", "AddGeneratedCardToCombat") &&
             CommonBatchChecks.Before(typeof(PetalService), "TransformHandCardToPetal", "IsGenerationBlocked", "TransformTo"));
-        yield return ("U023: test Nightmare before applying Vulnerable",
+        yield return ("C018: test Nightmare before applying Vulnerable",
             CommonBatchChecks.Before(typeof(KickThemWhileDown), "OnPlay", "GetNightmare", "Apply"));
         yield return ("U025 stacks 1/2 layers of reduction independently of U010",
             Values<LucidAwakening>("DreamReduction", 1, 2) &&

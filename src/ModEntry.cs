@@ -31,6 +31,7 @@ public static class ModEntry
         DreamAwakeningHistory.Register();
         AwakeningBonus.Register();
         Cards.Rare.DreamEater.Initialize();
+        Cards.Common.PetalEdge.Initialize();
         Cards.Uncommon.Dreadmark.Register();
         Cards.Uncommon.Phantasm.Initialize();
         Cards.Uncommon.LucidAwakeningPower.Initialize();

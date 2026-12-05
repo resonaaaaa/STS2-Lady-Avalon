@@ -24,9 +24,13 @@ public sealed class WakeUpCall : ModCardTemplate
         foreach (var card in drawn)
         {
             if (CombatManager.Instance.IsOverOrEnding) break;
-            await DreamService.AwakenDream(card);
+            if (await DreamService.AwakenDream(card) && card.Type == CardType.Attack && !card.EnergyCost.CostsX)
+            {
+                card.EnergyCost.SetThisCombat(0, reduceOnly: true);
+                card.InvokeEnergyCostChanged();
+            }
         }
     }
 
-    protected override void OnUpgrade() => RemoveKeyword(CardKeyword.Exhaust);
+    protected override void OnUpgrade() => AddKeyword(CardKeyword.Retain);
 }

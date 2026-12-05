@@ -13,9 +13,9 @@ namespace LadyAvalon.Cards.Uncommon;
 [RegisterCard(typeof(LadyAvalonCardPool))]
 public sealed class KickThemWhileDown : ModCardTemplate
 {
-    public const string DesignId = "U023";
-    public KickThemWhileDown() : base(0, CardType.Skill, CardRarity.Uncommon, TargetType.AllEnemies, true) { }
-    public override string? CustomPortraitPath => "res://LadyAvalon/images/cards/U023_Kick Them While Down.png";
+    public const string DesignId = "C018";
+    public KickThemWhileDown() : base(0, CardType.Skill, CardRarity.Common, TargetType.AllEnemies, true) { }
+    public override string? CustomPortraitPath => "res://LadyAvalon/images/cards/C018_Kick Them While Down.png";
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
     protected override IEnumerable<DynamicVar> CanonicalVars => [new DynamicVar("Vulnerable", 2)];
 

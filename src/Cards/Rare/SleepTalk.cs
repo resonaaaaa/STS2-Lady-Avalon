@@ -14,8 +14,9 @@ public sealed class SleepTalk : ModCardTemplate
     public const string DesignId = "R014";
     public SleepTalk() : base(1, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, true) { }
     public override string? CustomPortraitPath => "res://LadyAvalon/images/cards/R014_Sleep Talk.png";
-    internal const int DreamBonusMultiplier = 2;
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(12, ValueProp.Move)];
+    internal long DreamBonusMultiplier => (long)DynamicVars["DreamMultiplier"].BaseValue;
+    protected override IEnumerable<DynamicVar> CanonicalVars =>
+        [new DamageVar(12, ValueProp.Move), new DynamicVar("DreamMultiplier", 2)];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
@@ -24,5 +25,9 @@ public sealed class SleepTalk : ModCardTemplate
             .Targeting(target).WithHitFx("vfx/vfx_attack_slash", null, null).Execute(choiceContext);
     }
 
-    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(3);
+    protected override void OnUpgrade()
+    {
+        DynamicVars.Damage.UpgradeValueBy(3);
+        DynamicVars["DreamMultiplier"].UpgradeValueBy(1);
+    }
 }

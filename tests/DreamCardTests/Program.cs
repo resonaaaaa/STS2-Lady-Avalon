@@ -132,10 +132,10 @@ var commonCosts = new (CardModel Card, int Base, int Upgraded)[]
 {
     (new Catnap(), 1, 1), (new HerosSilhouette(), 0, 0), (new RiseAndShine(), 0, 0),
     (new Sleepwalking(), 1, 1), (new SweetDreams(), 0, 0), (new SpringMagic(), 1, 1),
-    (new FleetingBloom(), 1, 1), (new PetalOffering(), 1, 1), (new PetalStroll(), 1, 1),
+    (new FleetingBloom(), 1, 1), (new PetalOffering(), 1, 1), (new PetalStroll(), 1, 0),
     (new Rejuvenation(), 0, 0), (new PetalStrike(), 1, 1), (new Afterglow(), 2, 2),
     (new Dreamguard(), 2, 2), (new SleepTight(), 1, 1), (new OnEdge(), 1, 1),
-    (new GentleWake(), 1, 0), (new WakeOfDread(), 0, 0), (new PetalEdge(), 1, 1),
+    (new GentleWake(), 0, 0), (new WakeOfDread(), 0, 0), (new PetalEdge(), 1, 1),
     (new PetalDrift(), 0, 0), (new AvalonSwordplay(), 2, 2)
 };
 foreach (var (card, baseCost, upgradedCost) in commonCosts)

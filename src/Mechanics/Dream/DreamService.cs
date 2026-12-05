@@ -141,6 +141,10 @@ public static class DreamService
             return false;
 
         DreamEvents.PublishAwakened(card, state);
+        if (card.Owner?.Creature.CombatState is { } combat)
+            RuntimeAssetRefreshCoordinator.RequestCardsWhere(candidate =>
+                candidate is ThousandfoldAwakening { IsMutable: true } &&
+                ReferenceEquals(candidate.Owner?.Creature.CombatState, combat));
         return true;
     }
 
@@ -210,7 +214,7 @@ public static class DreamService
 
     internal static (long Damage, long Block) CalculateBonuses(CardModel card, long shaping, int layers)
     {
-        var bonus = checked(shaping * layers * (card is SleepTalk ? SleepTalk.DreamBonusMultiplier : 1));
+        var bonus = checked(shaping * layers * (card is SleepTalk sleepTalk ? sleepTalk.DreamBonusMultiplier : 1));
         return card.Type switch
         {
             CardType.Attack => (checked(2L * bonus), 0),

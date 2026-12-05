@@ -19,7 +19,7 @@ internal static class ThirdRareChecks
         var definitions = new (CardModel Card, CardType Type, TargetType Target, int Cost, CardKeyword[] Base, CardKeyword[] Upgraded)[]
         {
             (new FullBloom(), CardType.Attack, TargetType.AllEnemies, 2, [], []),
-            (new WakeUpCall(), CardType.Skill, TargetType.Self, 1, [CardKeyword.Exhaust], []),
+            (new WakeUpCall(), CardType.Skill, TargetType.Self, 1, [CardKeyword.Exhaust], [CardKeyword.Exhaust, CardKeyword.Retain]),
             (new SleepTalk(), CardType.Attack, TargetType.AnyEnemy, 1, [], []),
             (new ReapersBloom(), CardType.Attack, TargetType.AnyEnemy, 1, [CardKeyword.Exhaust], [CardKeyword.Exhaust])
         };
@@ -46,14 +46,15 @@ internal static class ThirdRareChecks
             CommonBatchChecks.Before(typeof(FullBloom), "OnPlay", "Execute", "AddPetalsToHand"));
         yield return ("R013 draws 3 in both versions, before awakening the drawn cards",
             Values<WakeUpCall>("WakeDraw", 3, 3) &&
-            CommonBatchChecks.Before(typeof(WakeUpCall), "OnPlay", "Draw", "AwakenDream"));
+            CommonBatchChecks.Before(typeof(WakeUpCall), "OnPlay", "Draw", "AwakenDream") &&
+            CommonBatchChecks.Before(typeof(WakeUpCall), "OnPlay", "get_CostsX", "SetThisCombat"));
         yield return ("R014 normal attack damage is 12/15", Values<SleepTalk>("Damage", 12, 15));
         var calculate = typeof(DreamService).GetMethod("CalculateBonuses", InternalStatic)!;
         (long Damage, long Block) Bonus(CardModel card, long shaping, int layers) =>
             ((long, long))calculate.Invoke(null, [card, shaping, layers])!;
         var (sleepTalk, upgradedSleepTalk) = variants[typeof(SleepTalk)];
-        yield return ("R014 doubles Dream gained on both versions without increasing Dream layers",
-            Bonus(sleepTalk, 3, 2) == (24L, 0L) && Bonus(upgradedSleepTalk, 3, 2) == (24L, 0L) &&
+        yield return ("R014 uses a 2/3 multiplier without increasing Dream layers",
+            Bonus(sleepTalk, 3, 2) == (24L, 0L) && Bonus(upgradedSleepTalk, 3, 2) == (36L, 0L) &&
             Bonus(sleepTalk, 0, 2) == (0L, 0L));
         yield return ("Existing Attack and Skill Dream bonuses keep their original formula",
             Bonus(new LadyAvalonStrike(), 3, 2) == (12L, 0L) && Bonus(new LadyAvalonDefend(), 3, 2) == (0L, 6L));
