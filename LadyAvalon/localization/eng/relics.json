@@ -1,0 +1,21 @@
+{
+  "LADY_AVALON_RELIC_FLOWER_WAND.title": "Staff of Reverie",
+  "LADY_AVALON_RELIC_FLOWER_WAND.description": "At the start of each combat, gain 3 Shaping.",
+  "LADY_AVALON_RELIC_STAFF_OF_AVALON.title": "Staff of Avalon",
+  "LADY_AVALON_RELIC_STAFF_OF_AVALON.description": "At the start of each combat, gain 5 Shaping.",
+  "LADY_AVALON_RELIC_SOOTHING_INCENSE.title": "Soothing Incense",
+  "LADY_AVALON_RELIC_SOOTHING_INCENSE.description": "The first time you apply Dream each combat, gain 6 Block.",
+  "LADY_AVALON_RELIC_CROWN_OF_THORNS.title": "Crown of Thorns",
+  "LADY_AVALON_RELIC_CROWN_OF_THORNS.description": "Whenever Falling Flower consumes at least 3 Petals, deal 7 damage to ALL enemies.",
+  "LADY_AVALON_RELIC_HORROR_COMIC.title": "Horror Comic",
+  "LADY_AVALON_RELIC_HORROR_COMIC.description": "At the start of your turn, if any enemy has Nightmare, gain 2 Strength this turn.",
+  "LADY_AVALON_RELIC_ANNOYING_ALARM_CLOCK.title": "Annoying Alarm Clock",
+  "LADY_AVALON_RELIC_ANNOYING_ALARM_CLOCK.description": "During your turn, whenever you actively awaken a card, gain 5 Block.",
+  "LADY_AVALON_RELIC_TINY_POTTED_PLANT.title": "Tiny Potted Plant",
+  "LADY_AVALON_RELIC_TINY_POTTED_PLANT.description": "Whenever you create 10 Petals, gain 1 Energy. Progress carries over between combats.",
+  "LADY_AVALON_RELIC_CATH_PALUG.title": "\"Cath Palug\"",
+  "LADY_AVALON_RELIC_CATH_PALUG.description": "At the end of your turn, if all living enemies have Nightmare, draw 1 extra card next turn.",
+  "LADY_AVALON_RELIC_CATH_PALUG.flavor": "Just a life-size model.",
+  "LADY_AVALON_RELIC_EVERLASTING_BOUQUET.title": "Everlasting Bouquet",
+  "LADY_AVALON_RELIC_EVERLASTING_BOUQUET.description": "At the start of each combat, add 3 Petals to your hand."
+}

@@ -1,0 +1,106 @@
+
+<Project Sdk="Godot.NET.Sdk/4.5.1">
+
+  <!-- Load local machine configuration -->
+  <Import Project="local.props" Condition="Exists('local.props')" />
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>13.0</LangVersion>
+    <NoWarn>$(NoWarn);CS0436</NoWarn>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+
+    <RootNamespace>LadyAvalon</RootNamespace>
+    <AssemblyName>LadyAvalon</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="tests/**/*.cs" />
+  </ItemGroup>
+
+  <!-- NuGet dependencies -->
+  <ItemGroup>
+    <PackageReference Include="STS2.RitsuLib"
+                      Version="0.6.16" />
+
+    <PackageReference Include="Krafs.Publicizer"
+                      Version="2.3.0"
+                      PrivateAssets="all" />
+  </ItemGroup>
+
+  <!-- Game assemblies -->
+  <ItemGroup>
+    <Reference Include="sts2">
+      <HintPath>$(Sts2DataDir)\sts2.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+
+    <Reference Include="0Harmony">
+      <HintPath>$(Sts2DataDir)\0Harmony.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+
+    <Reference Include="Steamworks.NET"
+               Condition="Exists('$(Sts2DataDir)\Steamworks.NET.dll')">
+      <HintPath>$(Sts2DataDir)\Steamworks.NET.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <!-- Expose selected game APIs -->
+  <ItemGroup>
+    <Publicize Include="sts2"
+               IncludeVirtualMembers="false"
+               IncludeCompilerGeneratedMembers="false" />
+  </ItemGroup>
+
+  <!-- Validate local game installation -->
+  <Target Name="ValidateGameInstallation"
+          BeforeTargets="ResolveAssemblyReferences">
+
+    <Error Condition="!Exists('$(MSBuildProjectDirectory)\local.props')"
+           Text="Missing local.props. Configure your local game path first." />
+
+    <Error Condition="!Exists('$(Sts2DataDir)\sts2.dll')"
+           Text="Cannot find sts2.dll. Check Sts2DataDir." />
+
+    <Error Condition="!Exists('$(Sts2DataDir)\0Harmony.dll')"
+           Text="Cannot find 0Harmony.dll. Check Sts2DataDir." />
+
+  </Target>
+
+
+  <PropertyGroup>
+    <ModOutputDir>$(Sts2Dir)\mods\$(MSBuildProjectName)\</ModOutputDir>
+    <CopyModOnBuild Condition="'$(CopyModOnBuild)' == ''">true</CopyModOnBuild>
+  </PropertyGroup>
+
+  <Target Name="CopyMod"
+          AfterTargets="Build"
+          Condition="'$(CopyModOnBuild)' != 'false'">
+
+    <Error Condition="'$(Sts2Dir)' == ''"
+           Text="Sts2Dir is not configured." />
+
+    <MakeDir Directories="$(ModOutputDir)" />
+
+    <Copy SourceFiles="$(TargetPath)"
+          DestinationFolder="$(ModOutputDir)" />
+
+    <Copy SourceFiles="$(MSBuildProjectDirectory)\$(MSBuildProjectName).json"
+          DestinationFolder="$(ModOutputDir)" />
+
+    <Copy SourceFiles="$(MSBuildProjectDirectory)\$(MSBuildProjectName).pck"
+          DestinationFolder="$(ModOutputDir)"
+          Condition="Exists('$(MSBuildProjectDirectory)\$(MSBuildProjectName).pck')" />
+
+    <Message Importance="high"
+             Text="Lady Avalon deployed to $(ModOutputDir)" />
+  </Target>
+</Project>
+
+
+
