@@ -1,9 +1,10 @@
 using LadyAvalon.Mechanics.Petals;
 using MegaCrit.Sts2.Core.Combat;
-using MegaCrit.Sts2.Core.Localization.DynamicVars;
+using MegaCrit.Sts2.Core.Factories;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Nodes.CommonUi;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Scaffolding.Content;
 
@@ -15,16 +16,25 @@ public sealed class ImaginaryGarden : ModCardTemplate, IFallingFlowerCard
     public const string DesignId = "R001";
     public ImaginaryGarden() : base(1, CardType.Skill, CardRarity.Rare, TargetType.Self, true) { }
     public override string? CustomPortraitPath => "res://LadyAvalon/images/cards/R001_Imaginary Garden.png";
-    private const int PetalsRequired = 3;
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new DynamicVar("Copies", 1)];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
         var consumed = await FallingFlowerService.ConsumeAllPetalsInHand(Owner, choiceContext, this);
-        if (consumed >= PetalsRequired && !CombatManager.Instance.IsOverOrEnding)
-            await PowerCmd.Apply<ImaginaryGardenPower>(choiceContext, Owner.Creature, DynamicVars["Copies"].BaseValue, Owner.Creature, this);
-    }
+        if (consumed == 0 || CombatManager.Instance.IsOverOrEnding) return;
 
-    protected override void OnUpgrade() => DynamicVars["Copies"].UpgradeValueBy(1);
+        var hand = PileType.Hand.GetPile(Owner);
+        var pool = Owner.Character.CardPool
+            .GetUnlockedCards(Owner.UnlockState, Owner.RunState.CardMultiplayerConstraint)
+            .Where(card => !IsUpgraded || card.IsUpgradable).ToArray();
+        for (var i = 0; i < consumed && !CombatManager.Instance.IsOverOrEnding &&
+            hand.Cards.Count < CardPile.MaxCardsInHand; i++)
+        {
+            var generated = CardFactory.GetForCombat(Owner, pool, 1, Owner.RunState.Rng.CombatCardGeneration)
+                .SingleOrDefault();
+            if (generated is null) break;
+            if (IsUpgraded) CardCmd.Upgrade(generated, CardPreviewStyle.None);
+            await CardPileCmd.AddGeneratedCardToCombat(generated, PileType.Hand, Owner);
+        }
+    }
 }

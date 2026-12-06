@@ -17,11 +17,11 @@ public sealed class OnEdge : ModCardTemplate
     public OnEdge() : base(1, CardType.Skill, CardRarity.Common, TargetType.AnyEnemy, true) { }
     public override string? CustomPortraitPath => "res://LadyAvalon/images/cards/C015_On Edge.png";
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DynamicVar("Nightmare", 9), new DynamicVar("Weak", 1)];
+        [new DynamicVar("Nightmare", 7), new DynamicVar("Weak", 1)];
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
         var target = cardPlay.Target ?? throw new InvalidOperationException("On Edge requires an enemy target.");
-        if (!target.IsAlive || NightmareService.GetNightmare(target) <= 0) return;
+        if (!target.IsAlive) return;
         await NightmareService.ApplyNightmare(choiceContext, target,
             (int)DynamicVars["Nightmare"].BaseValue, Owner.Creature, this);
         if (target.IsAlive && !CombatManager.Instance.IsOverOrEnding)

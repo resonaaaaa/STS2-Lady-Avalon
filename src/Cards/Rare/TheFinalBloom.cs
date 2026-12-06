@@ -17,10 +17,10 @@ public sealed class TheFinalBloom : ModCardTemplate
     public override string? CustomPortraitPath => "res://LadyAvalon/images/cards/R005_The Final Bloom.png";
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
-        new CalculationBaseVar(20), new ExtraDamageVar(1),
+        new CalculationBaseVar(30), new ExtraDamageVar(1),
         new CalculatedDamageVar(ValueProp.Move).WithMultiplier(static (card, _) =>
         {
-            if (card.Owner?.PlayerCombatState is null) return 0;
+            if (!card.IsMutable || card.Owner?.PlayerCombatState is null) return 0;
             var petals = PileType.Exhaust.GetPile(card.Owner).Cards.Count(PetalIdentity.IsPetal);
             var baseline = card.DynamicVars["CalculationBase"].BaseValue;
             return ScaleDamage(baseline, petals) - baseline;
@@ -46,5 +46,5 @@ public sealed class TheFinalBloom : ModCardTemplate
             .WithHitFx("vfx/vfx_attack_slash", null, null).Execute(choiceContext);
     }
 
-    protected override void OnUpgrade() => DynamicVars["CalculationBase"].UpgradeValueBy(5);
+    protected override void OnUpgrade() => DynamicVars["CalculationBase"].UpgradeValueBy(10);
 }

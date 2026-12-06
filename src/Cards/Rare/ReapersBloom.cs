@@ -11,6 +11,9 @@ using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization;
+using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Rewards;
+using MegaCrit.Sts2.Core.Rooms;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Scaffolding.Content;
 
@@ -42,15 +45,17 @@ public sealed class ReapersBloom : ModCardTemplate
             RewardedKills.GetValue(cardPlay, static _ => []);
         var attack = await DamageCmd.Attack(DynamicVars.Damage.BaseValue).FromCard(this, cardPlay)
             .Targeting(target).WithHitFx("vfx/vfx_attack_slash", null, null).Execute(choiceContext);
-        await RewardForKills(cardPlay, attack);
+        RewardForKills(cardPlay, attack);
     }
 
-    internal async Task RewardForKills(CardPlay play, AttackCommand attack)
+    internal void RewardForKills(CardPlay play, AttackCommand attack)
     {
-        if (!RewardedKills.TryGetValue(play, out var rewarded)) return;
+        if (!RewardedKills.TryGetValue(play, out var rewarded) ||
+            play.Player.RunState.CurrentRoom is not CombatRoom room) return;
         foreach (var enemy in GetEnemyKills(attack.Results.SelectMany(hits => hits)))
         {
-            if (rewarded.Add(enemy)) await PotionCmd.TryToProcure<AvalonsBlend>(play.Player);
+            if (rewarded.Add(enemy))
+                room.AddExtraReward(play.Player, new PotionReward(ModelDb.Potion<AvalonsBlend>().ToMutable(), play.Player));
         }
     }
 

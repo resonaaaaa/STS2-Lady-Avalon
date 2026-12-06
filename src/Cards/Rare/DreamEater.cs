@@ -22,11 +22,11 @@ public sealed class DreamEater : ModCardTemplate
 
     internal static void Initialize() => _ = NightmareDamage;
 
-    public DreamEater() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, true) { }
+    public DreamEater() : base(1, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, true) { }
     public override string? CustomPortraitPath => "res://LadyAvalon/images/cards/R025_Dream Eater.png";
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
-        new CalculationBaseVar(15),
+        new CalculationBaseVar(10),
         new ExtraDamageVar(1),
         new CalculatedDamageVar(ValueProp.Move).WithMultiplier(static (card, _) => GetNightmareDamage(card))
     ];

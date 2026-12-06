@@ -22,7 +22,7 @@ internal static class FourthUncommonChecks
             (typeof(CoordinatedAssault), CardType.Attack, 0, true, [], []),
             (typeof(NightBloom), CardType.Skill, 0, false, [], []),
             (typeof(Cultivation), CardType.Attack, 1, false, [], []),
-            (typeof(DreamCocoon), CardType.Power, 1, false, [], [CardKeyword.Innate]),
+            (typeof(DreamCocoon), CardType.Power, 1, false, [], []),
             (typeof(LucidAwakening), CardType.Power, 1, false, [], [])
         };
         var cards = new Dictionary<Type, (CardModel Base, CardModel Upgraded)>();
@@ -74,12 +74,8 @@ internal static class FourthUncommonChecks
         yield return ("U017/U020: one consumption clears repeated awakenings on that instance",
             !Ready(latent) && Ready(coordinated));
         var sleepwalking = new Sleepwalking();
-        var otherSleepwalking = new Sleepwalking();
         publish.Invoke(null, [sleepwalking, new DreamState()]);
-        yield return ("C004: Awakening draw is pending only on the awakened instance",
-            Ready(sleepwalking) && !Ready(otherSleepwalking));
-        bonus.GetMethod("Consume", StaticInternal)!.Invoke(null, [sleepwalking]);
-        yield return ("C004: spending the Awakening draw clears it", !Ready(sleepwalking));
+        yield return ("C004: waking does not grant a special Awakening effect", !Ready(sleepwalking));
 
         yield return ("U017: attack precedes Energy gain and bonus consumption",
             CommonBatchChecks.Before(typeof(LatentPower), "OnPlay", "Execute", "GainEnergy") &&
@@ -93,6 +89,11 @@ internal static class FourthUncommonChecks
             CommonBatchChecks.Before(typeof(PetalService), "TransformHandCardToPetal", "IsGenerationBlocked", "TransformTo"));
         yield return ("C018: test Nightmare before applying Vulnerable",
             CommonBatchChecks.Before(typeof(KickThemWhileDown), "OnPlay", "GetNightmare", "Apply"));
+        yield return ("U024 awards 4/6 Block after each successful Dream application",
+            Values<DreamCocoon>("CocoonBlock", 4, 6) &&
+            new DreamCocoonPower().StackType == PowerStackType.Counter &&
+            CommonBatchChecks.Before(typeof(DreamService), "ApplyDream", "PublishApplied", "AfterDreamApplied") &&
+            CommonBatchChecks.Calls(typeof(DreamCocoonPower), "AfterDreamApplied").Contains("GainBlock"));
         yield return ("U025 stacks 1/2 layers of reduction independently of U010",
             Values<LucidAwakening>("DreamReduction", 1, 2) &&
             new LucidAwakeningPower().StackType == PowerStackType.Counter &&

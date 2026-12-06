@@ -40,8 +40,8 @@ internal static class PetalShowerChecks
             ("Petal Shower has no Exhaust", !baseCard.CanonicalKeywords.Contains(CardKeyword.Exhaust)),
             ("Petal Shower is not a Petal", !PetalIdentity.IsPetal(baseCard)),
             ("Petal Shower uses native Block variable", baseCard.GainsBlock &&
-                baseCard.DynamicVars.Block.BaseValue == 6 &&
-                upgraded.DynamicVars.Block.BaseValue == 8),
+                baseCard.DynamicVars.Block.BaseValue == 5 &&
+                upgraded.DynamicVars.Block.BaseValue == 7),
             ("Petal selection keeps Shower and ordinary card",
                 PetalIdentity.SelectPetals([new Petal(), new PetalArrow(),
                     baseCard, new SpringMagic()]).Length == 2)

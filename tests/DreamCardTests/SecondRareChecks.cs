@@ -1,5 +1,6 @@
 using System.Reflection;
 using LadyAvalon.Cards.Rare;
+using LadyAvalon.Cards.Uncommon;
 using LadyAvalon.Mechanics.Nightmare;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Powers;
@@ -14,9 +15,10 @@ internal static class SecondRareChecks
             (new HeroicCreation(), CardType.Power, TargetType.Self, 1, [], []),
             (new LingeringDread(), CardType.Power, TargetType.Self, 2, [], [CardKeyword.Retain]),
             (new DazzlingBlossoms(), CardType.Skill, TargetType.AnyEnemy, 0, [CardKeyword.Exhaust], [CardKeyword.Exhaust]),
-            (new Parasite(), CardType.Skill, TargetType.Self, 1, [CardKeyword.Ethereal], [CardKeyword.Ethereal]),
+            (new Transpose(), CardType.Skill, TargetType.Self, 1, [], [CardKeyword.Retain]),
             (new Transference(), CardType.Skill, TargetType.AnyEnemy, 1, [CardKeyword.Exhaust], [CardKeyword.Exhaust]),
-            (new DreamEater(), CardType.Attack, TargetType.AnyEnemy, 2, [], [])
+            (new DreamPrank(), CardType.Skill, TargetType.Self, 1, [CardKeyword.Exhaust], [CardKeyword.Exhaust]),
+            (new DreamEater(), CardType.Attack, TargetType.AnyEnemy, 1, [], [])
         };
         var variants = new Dictionary<Type, (CardModel Base, CardModel Up)>();
         foreach (var (card, kind, target, cost, baseKeywords, upgradedKeywords) in definitions)
@@ -52,20 +54,21 @@ internal static class SecondRareChecks
         yield return ("R008 temporary loss 4/6 precedes Falling Flower and permanent loss follows it",
             Values<DazzlingBlossoms>("StrengthLoss", 4, 6) && strength.Count(call => call == "Apply") == 2 &&
             strength.IndexOf("Apply") < flowerIndex && strength.LastIndexOf("Apply") > flowerIndex);
-        yield return ("R009 selects up to 1/2 cards from the Draw Pile before exhausting them",
-            Values<Parasite>("ParasiteCount", 1, 2) &&
-            CommonBatchChecks.Before(typeof(Parasite), "OnPlay", "Min", "FromCombatPile") &&
-            CommonBatchChecks.Before(typeof(Parasite), "OnPlay", "FromCombatPile", "Exhaust"));
-        yield return ("R009 then generates 1/2 Petals through the shared service",
-            CommonBatchChecks.Before(typeof(Parasite), "OnPlay", "Exhaust", "AddPetalsToHand") &&
-            !CommonBatchChecks.Calls(typeof(Parasite), "OnPlay")
-                .Intersect(["FromHand", "IsPetal", "ConsumeAllPetalsInHand"]).Any());
-        yield return ("R010 settles before spreading 1x/2x the removed Nightmare",
-            Values<Transference>("SpreadMultiplier", 1, 2) &&
+        yield return ("R009 chooses from the draw pile before the sleeping hand card, without drawing",
+            Transpose.DesignId == "R009" &&
+            CommonBatchChecks.Before(typeof(Transpose), "OnPlay", "FromCombatPile", "FromHand") &&
+            CommonBatchChecks.Before(typeof(Transpose), "OnPlay", "FromHand", "MoveToSlot") &&
+            !CommonBatchChecks.Calls(typeof(Transpose), "OnPlay").Contains("Draw"));
+        yield return ("R017 spends a random sleeping card before applying 1/2 native Buffer",
+            Values<DreamPrank>("Buffer", 1, 2) &&
+            CommonBatchChecks.Before(typeof(DreamPrank), "OnPlay", "NextItem", "Exhaust") &&
+            CommonBatchChecks.Before(typeof(DreamPrank), "OnPlay", "Exhaust", "Apply"));
+        yield return ("R010 settles before spreading 2x/3x the removed Nightmare",
+            Values<Transference>("SpreadMultiplier", 2, 3) &&
             CommonBatchChecks.Before(typeof(Transference), "OnPlay", "TriggerNightmare", "get_RemovedLayers") &&
             CommonBatchChecks.Before(typeof(Transference), "OnPlay", "get_RemovedLayers", "ApplyNightmare"));
 
-        yield return ("R025 base damage remains 15 when upgraded", Values<DreamEater>("CalculationBase", 15, 15));
+        yield return ("R025 base damage remains 10 when upgraded", Values<DreamEater>("CalculationBase", 10, 10));
         yield return ("R025 attacks before the base removal or upgraded trigger, and awards growth from the result",
             CommonBatchChecks.Before(typeof(DreamEater), "OnPlay", "Execute", "RemoveNightmare") &&
             CommonBatchChecks.Before(typeof(DreamEater), "OnPlay", "Execute", "TriggerNightmare") &&

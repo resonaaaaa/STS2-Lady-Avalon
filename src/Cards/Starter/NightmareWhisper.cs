@@ -18,7 +18,7 @@ public sealed class NightmareWhisper : ModCardTemplate
     public override string? CustomPortraitPath => "res://LadyAvalon/images/cards/START-04_Nightmare Whisper.tres";
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(8, ValueProp.Move), new DynamicVar("Nightmare", 4)];
+        [new DamageVar(8, ValueProp.Move), new DynamicVar("Nightmare", 5)];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
@@ -35,7 +35,7 @@ public sealed class NightmareWhisper : ModCardTemplate
     protected override void OnUpgrade()
     {
         DynamicVars.Damage.UpgradeValueBy(2);
-        DynamicVars["Nightmare"].UpgradeValueBy(3);
+        DynamicVars["Nightmare"].UpgradeValueBy(2);
     }
 }
 

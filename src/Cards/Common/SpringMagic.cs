@@ -18,7 +18,7 @@ public sealed class SpringMagic : ModCardTemplate
 
     public override string? CustomPortraitPath => "res://LadyAvalon/images/cards/C006_Spring Magic.tres";
     public override bool GainsBlock => true;
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(7, ValueProp.Move)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(8, ValueProp.Move)];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {

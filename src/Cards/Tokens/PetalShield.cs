@@ -20,7 +20,7 @@ public sealed class PetalShield : ModCardTemplate, IPetalCard
     public override string? CustomPortraitPath => "res://LadyAvalon/images/cards/TOKEN-03_Petal Shield.png";
     public override bool GainsBlock => true;
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Ethereal, CardKeyword.Exhaust];
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(6, ValueProp.Move)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(7, ValueProp.Move)];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {

@@ -1,4 +1,3 @@
-using LadyAvalon.Mechanics.Dream;
 using LadyAvalon.Mechanics.Nightmare;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
@@ -18,31 +17,30 @@ public sealed class Sleepwalking : ModCardTemplate
     public const string DesignId = "C004";
     public Sleepwalking() : base(1, CardType.Attack, CardRarity.Common, TargetType.AllEnemies, true) { }
     public override string? CustomPortraitPath => "res://LadyAvalon/images/cards/C004_Sleepwalking.tres";
+    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(6, ValueProp.Move), new DynamicVar("Nightmare", 4), new DynamicVar("AwakeningDraw", 2)];
+        [new DamageVar(8, ValueProp.Move), new DynamicVar("Nightmare", 6), new DynamicVar("DrawCount", 2)];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        var combat = Owner.Creature.CombatState!;
+        if (Owner.Creature.CombatState is not { } combat) return;
         await DamageCmd.Attack(DynamicVars.Damage.BaseValue).FromCard(this, cardPlay)
             .TargetingAllOpponents(combat).WithHitFx("vfx/vfx_attack_slash", null, null).Execute(choiceContext);
-        if (!CombatManager.Instance.IsOverOrEnding)
+        foreach (var enemy in combat.Enemies.Where(enemy => enemy.IsAlive).ToArray())
         {
-            foreach (var enemy in combat.Enemies.Where(c => c.IsAlive).ToArray())
-                await NightmareService.ApplyNightmare(choiceContext, enemy,
-                    (int)DynamicVars["Nightmare"].BaseValue, Owner.Creature, this);
+            if (CombatManager.Instance.IsOverOrEnding) return;
+            await NightmareService.ApplyNightmare(choiceContext, enemy,
+                (int)DynamicVars["Nightmare"].BaseValue, Owner.Creature, this);
         }
 
-        if (!AwakeningBonus.IsReady(this)) return;
         if (!CombatManager.Instance.IsOverOrEnding)
-            await CardPileCmd.Draw(choiceContext, (int)DynamicVars["AwakeningDraw"].BaseValue, Owner);
-        AwakeningBonus.Consume(this);
+            await CardPileCmd.Draw(choiceContext, DynamicVars["DrawCount"].BaseValue, Owner);
     }
 
     protected override void OnUpgrade()
     {
-        DynamicVars.Damage.UpgradeValueBy(1);
+        DynamicVars.Damage.UpgradeValueBy(2);
         DynamicVars["Nightmare"].UpgradeValueBy(2);
-        DynamicVars["AwakeningDraw"].UpgradeValueBy(1);
+        DynamicVars["DrawCount"].UpgradeValueBy(1);
     }
 }

@@ -21,7 +21,7 @@ public sealed class PetalDrift : ModCardTemplate
     {
         await CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block, cardPlay, false);
         if (!CombatManager.Instance.IsOverOrEnding)
-            await PetalService.AddPetalsToHand(Owner, 1, this);
+            await PetalService.AddPetalsToDiscard(Owner, 1, this);
     }
     protected override void OnUpgrade() => DynamicVars.Block.UpgradeValueBy(3);
 }

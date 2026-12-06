@@ -16,7 +16,7 @@ public sealed class Transference : ModCardTemplate
     public Transference() : base(1, CardType.Skill, CardRarity.Rare, TargetType.AnyEnemy, true) { }
     public override string? CustomPortraitPath => "res://LadyAvalon/images/cards/R010_Transference.png";
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new DynamicVar("SpreadMultiplier", 1)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new DynamicVar("SpreadMultiplier", 2)];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {

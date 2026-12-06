@@ -55,7 +55,7 @@ public sealed class DreamSettlement : ICardOnPlayHookListener
                     }
                     await attack.Execute(context.ChoiceContext);
                     if (card is ReapersBloom reapersBloom)
-                        await reapersBloom.RewardForKills(play, attack);
+                        reapersBloom.RewardForKills(play, attack);
                 }
 
                 if (state.PendingBlockBonus > 0)

@@ -3,11 +3,17 @@ using System.Runtime.CompilerServices;
 using LadyAvalon.Cards.Rare;
 using LadyAvalon.Cards.Starter;
 using LadyAvalon.Mechanics.Dream;
+using LadyAvalon.Potions;
 using MegaCrit.Sts2.Core.Combat;
+using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
+using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Powers;
+using MegaCrit.Sts2.Core.Rewards;
+using MegaCrit.Sts2.Core.Rooms;
+using MegaCrit.Sts2.Core.Runs;
 using MegaCrit.Sts2.Core.ValueProps;
 
 internal static class ThirdRareChecks
@@ -84,15 +90,59 @@ internal static class ThirdRareChecks
             new(enemy, ValueProp.Unpowered) { WasTargetKilled = true },
             new(secondEnemy, ValueProp.Move) { WasTargetKilled = true }
         };
-        yield return ("R015 awards one potion per distinct enemy killed through native procurement",
+        yield return ("R015 queues a native room reward per distinct kill, without procuring a potion",
             ((IEnumerable<Creature>)hasKill.Invoke(null, [multiple])!).SequenceEqual([enemy, secondEnemy]) &&
             CommonBatchChecks.Before(typeof(ReapersBloom), "RewardForKills", "GetEnemyKills", "Add") &&
-            CommonBatchChecks.Before(typeof(ReapersBloom), "RewardForKills", "Add", "TryToProcure"));
+            CommonBatchChecks.Before(typeof(ReapersBloom), "RewardForKills", "Add", "AddExtraReward") &&
+            !CommonBatchChecks.Calls(typeof(ReapersBloom), "RewardForKills").Contains("TryToProcure"));
+        yield return ("R015 stores one mutable Avalon's Blend reward for the killer even on the final hit",
+            QueuesPotionReward((ReapersBloom)variants[typeof(ReapersBloom)].Base, enemy));
 
         bool Values<T>(string name, int baseline, int upgraded)
         {
             var (card, up) = variants[typeof(T)];
             return card.DynamicVars[name].BaseValue == baseline && up.DynamicVars[name].BaseValue == upgraded;
+        }
+    }
+
+    private static bool QueuesPotionReward(ReapersBloom card, Creature enemy)
+    {
+        const BindingFlags fields = BindingFlags.Instance | BindingFlags.NonPublic;
+        var player = (Player)RuntimeHelpers.GetUninitializedObject(typeof(Player));
+        var run = (RunState)RuntimeHelpers.GetUninitializedObject(typeof(RunState));
+        var room = (CombatRoom)RuntimeHelpers.GetUninitializedObject(typeof(CombatRoom));
+        typeof(Player).GetField("_runState", fields)!.SetValue(player, run);
+        typeof(RunState).GetField("_currentRooms", fields)!.SetValue(run, new List<AbstractRoom> { room });
+        typeof(CombatRoom).GetField("_extraRewards", fields)!.SetValue(room, new Dictionary<Player, List<Reward>>());
+
+        var play = new CardPlay
+        {
+            Card = card, Player = player, Target = enemy, Resources = default, ResultPile = PileType.Exhaust,
+            IsAutoPlay = false, PlayIndex = 0, PlayCount = 1
+        };
+        var recordedKills = (ConditionalWeakTable<CardPlay, HashSet<Creature>>)typeof(ReapersBloom)
+            .GetField("RewardedKills", InternalStatic)!.GetValue(null)!;
+        recordedKills.Add(play, []);
+        var queue = typeof(ReapersBloom).GetMethod("RewardForKills", fields)!;
+        var attack = DamageCmd.Attack(10);
+        attack.AddResultsInternal([new DamageResult(enemy, ValueProp.Move)]);
+        queue.Invoke(card, [play, attack]);
+        if (room.ExtraRewards.Count != 0) return false;
+
+        typeof(ModelDb).GetMethod("Inject", InternalStatic | BindingFlags.Public)!.Invoke(null, [typeof(AvalonsBlend)]);
+        var potionId = ModelDb.Potion<AvalonsBlend>().Id;
+        try
+        {
+            attack.AddResultsInternal([new DamageResult(enemy, ValueProp.Unpowered) { WasTargetKilled = true }]);
+            queue.Invoke(card, [play, attack]);
+            queue.Invoke(card, [play, attack]);
+            return room.ExtraRewards[player] is [PotionReward { Potion: AvalonsBlend { IsMutable: true } }];
+        }
+        finally
+        {
+            var models = (Dictionary<ModelId, AbstractModel>)typeof(ModelDb)
+                .GetField("_contentById", InternalStatic)!.GetValue(null)!;
+            models.Remove(potionId);
         }
     }
 

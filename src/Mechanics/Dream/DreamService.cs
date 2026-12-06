@@ -7,6 +7,7 @@ using STS2RitsuLib.Utils;
 using LadyAvalon.Mechanics.Shaping;
 using STS2RitsuLib.Scaffolding.Content.Patches;
 using LadyAvalon.Cards.Rare;
+using LadyAvalon.Cards.Uncommon;
 using LadyAvalon.Cards.Ancient;
 using LadyAvalon.Relics;
 
@@ -136,6 +137,8 @@ public static class DreamService
     {
         var awakened = ReduceState(state, layers);
         SetState(card, state);
+        if (awakened && card is RousingBlow rousingBlow)
+            rousingBlow.AfterAwakening();
         RefreshDescription(card);
         if (!awakened)
             return false;
@@ -204,6 +207,8 @@ public static class DreamService
             $"+{layers} layers, shaping={shaping}, +{addedDamage} damage, +{addedBlock} block; " +
             $"remaining={state.RemainingLayers}, pendingDamage={state.PendingDamageBonus}, pendingBlock={state.PendingBlockBonus}.");
         DreamEvents.PublishApplied(card, state);
+        if (card.Owner.Creature.Powers.OfType<DreamCocoonPower>().FirstOrDefault() is { } cocoon)
+            await cocoon.AfterDreamApplied();
         if (card.Owner.Relics.OfType<SoothingIncense>().FirstOrDefault() is { } incense)
             await incense.AfterDreamApplied();
         if (!CombatManager.Instance.IsOverOrEnding &&

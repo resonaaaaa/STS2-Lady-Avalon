@@ -1,13 +1,10 @@
 using System.Reflection;
-using System.Runtime.CompilerServices;
 using LadyAvalon.Cards.Common;
 using LadyAvalon.Cards.Tokens;
 using LadyAvalon.Cards.Rare;
 using LadyAvalon.Mechanics.Petals;
 using MegaCrit.Sts2.Core.Entities.Cards;
-using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Models;
-using MegaCrit.Sts2.Core.ValueProps;
 
 var petal = new Petal();
 var shield = new PetalShield();
@@ -36,10 +33,6 @@ typeof(PetalArrow).GetMethod("OnUpgrade", BindingFlags.Instance | BindingFlags.N
     .Invoke(upgradedArrow, null);
 var winds = new WindsOfAvalon();
 winds.AfterCreated();
-var firstEnemy = (Creature)RuntimeHelpers.GetUninitializedObject(typeof(Creature));
-var secondEnemy = (Creature)RuntimeHelpers.GetUninitializedObject(typeof(Creature));
-var blockedHit = new DamageResult(firstEnemy, ValueProp.Move) { BlockedDamage = 8 };
-var landedHit = new DamageResult(secondEnemy, ValueProp.Move) { UnblockedDamage = 8 };
 var checks = new (string Name, bool Passed)[]
 {
     ("Petal design ID", Petal.DesignId == "TOKEN-01"),
@@ -74,18 +67,15 @@ var checks = new (string Name, bool Passed)[]
     ("Petal Strike attack and common", strike.Type == CardType.Attack && strike.Rarity == CardRarity.Common),
     ("Petal Strike cost 1", (int)typeof(CardModel).GetProperty("CanonicalEnergyCost", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)!.GetValue(strike)! == 1),
     ("Petal Strike has no Exhaust keyword", !strike.CanonicalKeywords.Contains(CardKeyword.Exhaust)),
-    ("Petal Strike base damage 8", strike.DynamicVars.Damage.BaseValue == 8),
-    ("Petal Strike upgrade damage 11", upgradedStrike.DynamicVars.Damage.BaseValue == 11),
+    ("Petal Strike base damage 2 per hit", strike.DynamicVars.Damage.BaseValue == 2),
+    ("Petal Strike upgrade damage 3 per hit", upgradedStrike.DynamicVars.Damage.BaseValue == 3),
     ("Both Petal Strike versions target all enemies", strike.TargetType == TargetType.AllEnemies && upgradedStrike.TargetType == TargetType.AllEnemies),
-    ("Petal Strike does not request Petals if nobody was hit", PetalStrike.CountEnemiesHit([]) == 0),
-    ("Petal Strike counts a blocked hit", PetalStrike.CountEnemiesHit([blockedHit]) == 1),
-    ("Petal Strike counts each enemy once", PetalStrike.CountEnemiesHit([blockedHit, landedHit, blockedHit]) == 2),
     ("Spring Magic design ID", SpringMagic.DesignId == "C006"),
     ("Spring Magic skill", spring.Type == CardType.Skill),
     ("Spring Magic common", spring.Rarity == CardRarity.Common),
     ("Spring Magic gains Block", spring.GainsBlock),
-    ("Spring Magic base Block 7", spring.DynamicVars.Block.BaseValue == 7),
-    ("Spring Magic upgraded Block 10", upgradedSpring.DynamicVars.Block.BaseValue == 10),
+    ("Spring Magic base Block 8", spring.DynamicVars.Block.BaseValue == 8),
+    ("Spring Magic upgraded Block 11", upgradedSpring.DynamicVars.Block.BaseValue == 11),
     ("Spring Magic cost 1", (int)typeof(CardModel)
         .GetProperty("CanonicalEnergyCost", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)!
         .GetValue(spring)! == 1)

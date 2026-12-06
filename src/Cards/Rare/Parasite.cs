@@ -13,10 +13,9 @@ namespace LadyAvalon.Cards.Rare;
 [RegisterCard(typeof(LadyAvalonCardPool))]
 public sealed class Parasite : ModCardTemplate
 {
-    public const string DesignId = "R009";
-    public Parasite() : base(1, CardType.Skill, CardRarity.Rare, TargetType.Self, true) { }
-    public override string? CustomPortraitPath => "res://LadyAvalon/images/cards/R009_Parasite.png";
-    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Ethereal];
+    public const string DesignId = "U034";
+    public Parasite() : base(1, CardType.Skill, CardRarity.Uncommon, TargetType.Self, true) { }
+    public override string? CustomPortraitPath => "res://LadyAvalon/images/cards/U034_Parasite.png";
     protected override IEnumerable<DynamicVar> CanonicalVars => [new DynamicVar("ParasiteCount", 1)];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)

@@ -1,7 +1,6 @@
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
-using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.ValueProps;
@@ -20,26 +19,23 @@ public sealed class PetalStrike : ModCardTemplate
     public override string? CustomPortraitPath => "res://LadyAvalon/images/cards/C011_Petal Drift.tres";
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(8, ValueProp.Move)];
-
-    public static int CountEnemiesHit(IEnumerable<DamageResult> hits) =>
-        hits.Select(hit => hit.OriginalTarget).Distinct().Count();
+        [new DamageVar(2, ValueProp.Move)];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
         if (Owner.Creature.CombatState is not { } combat) return;
-        var attack = await DamageCmd.Attack(DynamicVars.Damage.BaseValue)
+        await DamageCmd.Attack(DynamicVars.Damage.BaseValue)
             .FromCard(this, cardPlay)
-            .TargetingAllOpponents(combat)
+            .TargetingAllOpponents(combat).WithHitCount(3)
             .WithHitFx("vfx/vfx_attack_slash", null, null)
             .Execute(choiceContext);
 
         if (CombatManager.Instance.IsOverOrEnding) return;
 
-        var enemiesHit = CountEnemiesHit(attack.Results.SelectMany(hits => hits));
-        if (enemiesHit > 0)
-            await PetalService.AddPetalsToHand(Owner, enemiesHit, this);
+        var remainingEnemies = combat.Enemies.Count(enemy => enemy.IsAlive);
+        if (remainingEnemies > 0)
+            await PetalService.AddPetalsToHand(Owner, remainingEnemies, this);
     }
 
-    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(3);
+    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(1);
 }

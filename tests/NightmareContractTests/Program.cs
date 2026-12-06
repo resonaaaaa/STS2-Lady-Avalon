@@ -38,9 +38,9 @@ var checks = new (string Name, bool Passed)[]
         Absorbed(ValueProp.Unpowered) == 8m && creature.Block == 15),
     ("backlash is not a powered attack",
         !(ValueProp.Unpowered | ValueProp.Unblockable).IsPoweredAttack()),
-    ("Whisper base damage 8 and Nightmare 4",
+    ("Whisper base damage 8 and Nightmare 5",
         whisper.DynamicVars.Damage.BaseValue == 8 &&
-        whisper.DynamicVars["Nightmare"].BaseValue == 4),
+        whisper.DynamicVars["Nightmare"].BaseValue == 5),
     ("Whisper upgraded damage 10 and Nightmare 7",
         upgraded.DynamicVars.Damage.BaseValue == 10 &&
         upgraded.DynamicVars["Nightmare"].BaseValue == 7),

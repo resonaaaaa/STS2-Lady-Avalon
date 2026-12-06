@@ -17,7 +17,7 @@ public sealed class FleetingBloom : ModCardTemplate, IFallingFlowerCard
     public const string DesignId = "C007";
     public FleetingBloom() : base(1, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy, true) { }
     public override string? CustomPortraitPath => "res://LadyAvalon/images/cards/C007_Fleeting Bloom.tres";
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(9, ValueProp.Move)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(11, ValueProp.Move)];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
@@ -31,5 +31,5 @@ public sealed class FleetingBloom : ModCardTemplate, IFallingFlowerCard
             await PlayerCmd.GainEnergy(1, Owner);
     }
 
-    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(3);
+    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(4);
 }

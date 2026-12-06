@@ -64,8 +64,8 @@ internal static class RelicChecks
 
         yield return ("Cath Palug uses a deferred draw Power",
             CommonBatchChecks.Before(typeof(CathPalug), "AfterSideTurnEndLate", "All", "Apply"));
-        yield return ("Bouquet uses the native hand-generation service at player turn start",
-            CommonBatchChecks.Calls(typeof(EverlastingBouquet), "AfterPlayerTurnStart").Contains("AddPetalsToHand"));
+        yield return ("Bouquet generates Petal Arrows at the opening player turn",
+            CommonBatchChecks.Calls(typeof(EverlastingBouquet), "AfterPlayerTurnStart").Contains("AddPetalArrowsToHand"));
     }
 
     private static int Shaping(RelicModel relic) =>

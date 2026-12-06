@@ -97,8 +97,8 @@ Check("TOKEN-03 is a zero-cost Skill token", PetalShield.DesignId == "TOKEN-03" 
     shield.EnergyCost.GetWithModifiers(CostModifiers.All) == 0 && shieldUp.EnergyCost.GetWithModifiers(CostModifiers.All) == 0);
 Check("Petal Shield keeps Ethereal and Exhaust on upgrade", shield.Keywords.SetEquals([CardKeyword.Ethereal, CardKeyword.Exhaust]) &&
     shieldUp.Keywords.SetEquals([CardKeyword.Ethereal, CardKeyword.Exhaust]));
-Check("Petal Shield gains 6/9 Block and can enter Dream", shield.GainsBlock && shield.DynamicVars.Block.BaseValue == 6 &&
-    shieldUp.DynamicVars.Block.BaseValue == 9 && DreamService.CanEnterDream(shield));
+Check("Petal Shield gains 7/10 Block and can enter Dream", shield.GainsBlock && shield.DynamicVars.Block.BaseValue == 7 &&
+    shieldUp.DynamicVars.Block.BaseValue == 10 && DreamService.CanEnterDream(shield));
 Check("Petal Shield gains Block before drawing",
     CommonBatchChecks.Before(typeof(PetalShield), "OnPlay", "GainBlock", "Draw"));
 Check("Rise and Shine inherits ordinary playability", typeof(RiseAndShine).GetProperty("IsPlayable", BindingFlags.Instance | BindingFlags.NonPublic)!.DeclaringType == typeof(CardModel));
@@ -134,7 +134,7 @@ var commonCosts = new (CardModel Card, int Base, int Upgraded)[]
     (new Sleepwalking(), 1, 1), (new SweetDreams(), 0, 0), (new SpringMagic(), 1, 1),
     (new FleetingBloom(), 1, 1), (new PetalOffering(), 1, 1), (new PetalStroll(), 1, 0),
     (new Rejuvenation(), 0, 0), (new PetalStrike(), 1, 1), (new Afterglow(), 2, 2),
-    (new Dreamguard(), 2, 2), (new SleepTight(), 1, 1), (new OnEdge(), 1, 1),
+    (new Dreamguard(), 1, 1), (new SleepTight(), 1, 1), (new OnEdge(), 1, 1),
     (new GentleWake(), 0, 0), (new WakeOfDread(), 0, 0), (new PetalEdge(), 1, 1),
     (new PetalDrift(), 0, 0), (new AvalonSwordplay(), 2, 2)
 };
@@ -147,9 +147,9 @@ foreach (var (card, baseCost, upgradedCost) in commonCosts)
     Check($"{card.GetType().Name}: base/upgraded cost {baseCost}/{upgradedCost}",
         actualBaseCost == baseCost && actualUpgradedCost == upgradedCost);
     if (card is SpringMagic)
-        Check("C006 native upgrade gives 10 Block", card.DynamicVars.Block.BaseValue == 10);
+        Check("C006 native upgrade gives 11 Block", card.DynamicVars.Block.BaseValue == 11);
     if (card is PetalStrike)
-        Check("C011 native upgrade gives 11 damage to all enemies", card.DynamicVars.Damage.BaseValue == 11 && card.TargetType == TargetType.AllEnemies);
+        Check("C011 native upgrade gives 3 damage per hit to all enemies", card.DynamicVars.Damage.BaseValue == 3 && card.TargetType == TargetType.AllEnemies);
 }
 foreach (var (name, passed) in checks) Console.WriteLine($"{(passed ? "PASS" : "FAIL")} {name}");
 Console.WriteLine($"{checks.Count(c => c.Passed)}/{checks.Count} passed");

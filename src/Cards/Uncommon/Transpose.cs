@@ -5,10 +5,8 @@ using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization;
-using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Nodes.Combat;
-using MegaCrit.Sts2.Core.Random;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Scaffolding.Content;
 
@@ -17,30 +15,30 @@ namespace LadyAvalon.Cards.Uncommon;
 [RegisterCard(typeof(LadyAvalonCardPool))]
 public sealed class Transpose : ModCardTemplate
 {
-    public const string DesignId = "U034";
-    public Transpose() : base(1, CardType.Skill, CardRarity.Uncommon, TargetType.Self, true) { }
-    public override string? CustomPortraitPath => "res://LadyAvalon/images/cards/U034_Transpose.png";
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new DynamicVar("SampleSize", 3)];
+    public const string DesignId = "R009";
+    public Transpose() : base(1, CardType.Skill, CardRarity.Rare, TargetType.Self, true) { }
+    public override string? CustomPortraitPath => "res://LadyAvalon/images/cards/R009_Transpose.png";
+    protected override bool IsPlayable => base.IsPlayable && IsMutable &&
+        Owner?.PlayerCombatState is not null && PileType.Hand.GetPile(Owner).Cards.Any(DreamService.IsAsleep);
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        if (Owner.Creature.CombatState is not { } combat) return;
+        if (Owner.Creature.CombatState is null) return;
         var hand = PileType.Hand.GetPile(Owner);
         var draw = PileType.Draw.GetPile(Owner);
         if (draw.Cards.Count == 0 || !hand.Cards.Any(DreamService.IsAsleep)) return;
 
+        var prompt = new LocString("cards", Id.Entry + ".drawSelectionScreenPrompt");
+        var selectedDraw = await CardSelectCmd.FromCombatPile(choiceContext, draw, Owner,
+            new CardSelectorPrefs(prompt, 1));
+        if (CombatManager.Instance.IsOverOrEnding || selectedDraw.SingleOrDefault() is not { } incoming ||
+            !draw.Cards.Contains(incoming)) return;
+
         var selectedHand = await CardSelectCmd.FromHand(choiceContext, Owner,
             new CardSelectorPrefs(SelectionScreenPrompt, 1), DreamService.IsAsleep, this);
         if (CombatManager.Instance.IsOverOrEnding || selectedHand.SingleOrDefault() is not { } outgoing ||
-            !hand.Cards.Contains(outgoing) || !DreamService.IsAsleep(outgoing)) return;
-
-        var options = SampleDrawPile(draw.Cards, combat.RunState.Rng.CombatCardSelection,
-            (int)DynamicVars["SampleSize"].BaseValue);
-        if (options.Count == 0) return;
-        var prompt = new LocString("cards", Id.Entry + ".drawSelectionScreenPrompt");
-        var selectedDraw = await CardSelectCmd.FromSimpleGrid(choiceContext, options, Owner, new CardSelectorPrefs(prompt, 1));
-        if (CombatManager.Instance.IsOverOrEnding || selectedDraw.SingleOrDefault() is not { } incoming ||
-            !hand.Cards.Contains(outgoing) || !draw.Cards.Contains(incoming)) return;
+            !hand.Cards.Contains(outgoing) || !DreamService.IsAsleep(outgoing) ||
+            !draw.Cards.Contains(incoming)) return;
 
         var handIndex = hand.Cards.ToList().IndexOf(outgoing);
         var drawIndex = draw.Cards.ToList().IndexOf(incoming);
@@ -69,21 +67,6 @@ public sealed class Transpose : ModCardTemplate
         RefreshHandSlot(incoming);
     }
 
-    internal static IReadOnlyList<CardModel> SampleDrawPile(IReadOnlyList<CardModel> pile, Rng rng, int count)
-    {
-        if (pile.Count <= count) return pile.ToArray();
-
-        var remaining = pile.ToList();
-        var options = new CardModel[count];
-        for (var i = 0; i < options.Length; i++)
-        {
-            var index = rng.NextInt(remaining.Count);
-            options[i] = remaining[index];
-            remaining.RemoveAt(index);
-        }
-        return options;
-    }
-
     private static void MoveToSlot(CardPile pile, CardModel card, int index)
     {
         var current = pile.Cards.ToList().IndexOf(card);
@@ -105,5 +88,5 @@ public sealed class Transpose : ModCardTemplate
         hand.RefreshLayout();
     }
 
-    protected override void OnUpgrade() => DynamicVars["SampleSize"].UpgradeValueBy(2);
+    protected override void OnUpgrade() => AddKeyword(CardKeyword.Retain);
 }

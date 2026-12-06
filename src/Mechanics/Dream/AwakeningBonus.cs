@@ -1,4 +1,3 @@
-using LadyAvalon.Cards.Common;
 using LadyAvalon.Cards.Uncommon;
 using MegaCrit.Sts2.Core.Models;
 using STS2RitsuLib.Utils;
@@ -20,7 +19,7 @@ internal static class AwakeningBonus
 
     private static void Record(CardModel card, DreamState state)
     {
-        if (card is Sleepwalking or LatentPower or CoordinatedAssault)
+        if (card is LatentPower or CoordinatedAssault)
             Pending.Set(card, true);
     }
 }

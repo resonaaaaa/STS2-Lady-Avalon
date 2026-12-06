@@ -27,6 +27,6 @@ public sealed class EverlastingBouquet : AvalonRelic
 
         _triggered = true;
         Flash();
-        await PetalService.AddPetalsToHand(player, 3, this);
+        await PetalService.AddPetalArrowsToHand(player, 2, this);
     }
 }

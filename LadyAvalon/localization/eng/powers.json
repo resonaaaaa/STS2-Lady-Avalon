@@ -25,7 +25,7 @@
   "LADY_AVALON_POWER_PETAL_GENERATION_BLOCKED_POWER.title": "Night Bloom",
   "LADY_AVALON_POWER_PETAL_GENERATION_BLOCKED_POWER.description": "You cannot generate new Petals this turn.",
   "LADY_AVALON_POWER_DREAM_COCOON_POWER.title": "Dream Cocoon",
-  "LADY_AVALON_POWER_DREAM_COCOON_POWER.description": "At the end of your turn, give Dream {Amount} to all dreaming cards in your hand.",
+  "LADY_AVALON_POWER_DREAM_COCOON_POWER.description": "Whenever you apply Dream, gain {Amount} Block.",
   "LADY_AVALON_POWER_LUCID_AWAKENING_POWER.title": "Lucid Dream",
   "LADY_AVALON_POWER_LUCID_AWAKENING_POWER.description": "The first time each turn you draw a dreaming card, reduce its Dream by {Amount}.",
   "LADY_AVALON_POWER_CULTIVATION_POWER.title": "Cultivation",

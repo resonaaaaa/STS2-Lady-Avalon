@@ -31,9 +31,11 @@ internal static class FirstUncommonChecks
                     card.TargetType == TargetType.Self && up.TargetType == TargetType.Self &&
                     card.DynamicVars.Block.BaseValue == 6 && up.DynamicVars.Block.BaseValue == 9 &&
                     card.GainsBlock && up.GainsBlock));
-            if (card is AvalonSwordplay) checks.Add(("Avalon Swordplay damage 12/15", card.DynamicVars.Damage.BaseValue == 12 && up.DynamicVars.Damage.BaseValue == 15));
-            if (card is SleeplessNight) checks.Add(("Sleepless Night Nightmare 20/25", card.DynamicVars["Nightmare"].BaseValue == 20 && up.DynamicVars["Nightmare"].BaseValue == 25));
-            if (card is Dreadmark) checks.Add(("Dreadmark damage 8/10", card.DynamicVars.Damage.BaseValue == 8 && up.DynamicVars.Damage.BaseValue == 10));
+            if (card is AvalonSwordplay) checks.Add(("Avalon Swordplay damage 11/13 with a native random target",
+                card.TargetType == TargetType.RandomEnemy && card.DynamicVars.Damage.BaseValue == 11 && up.DynamicVars.Damage.BaseValue == 13 &&
+                CommonBatchChecks.Before(typeof(AvalonSwordplay), "OnPlay", "TargetingRandomOpponents", "Execute")));
+            if (card is SleeplessNight) checks.Add(("Sleepless Night Nightmare 21/28", card.DynamicVars["Nightmare"].BaseValue == 21 && up.DynamicVars["Nightmare"].BaseValue == 28));
+            if (card is Dreadmark) checks.Add(("Dreadmark damage 10/13", card.DynamicVars.Damage.BaseValue == 10 && up.DynamicVars.Damage.BaseValue == 13));
             if (card is DreamUnraveling) checks.Add(("Dream Unraveling Block 9/12", card.DynamicVars.Block.BaseValue == 9 && up.DynamicVars.Block.BaseValue == 12));
             if (card is NightmaresGrasp)
                 checks.Add(("Dreamfall damage 12/15, draw 2/3 and Dream 2",
@@ -60,9 +62,9 @@ internal static class FirstUncommonChecks
         checks.Add(("Dreadmark repeated awakenings remain fixed at 2", Dreadmark.DebuffAmount(a) == 2));
         consume.Invoke(null, [a]);
         checks.Add(("Dreadmark next play clears enhancement", Dreadmark.DebuffAmount(a) == 1));
-        checks.Add(("Petal Traveler grants Block before generating into hand",
-            CommonBatchChecks.Before(typeof(PetalDrift), "OnPlay", "GainBlock", "AddPetalsToHand") &&
-            !CommonBatchChecks.Calls(typeof(PetalDrift), "OnPlay").Intersect(["AddPetalsToDiscard", "ConsumeAllPetalsInHand", "Execute"]).Any()));
+        checks.Add(("Petal Traveler grants Block before generating into the discard pile",
+            CommonBatchChecks.Before(typeof(PetalDrift), "OnPlay", "GainBlock", "AddPetalsToDiscard") &&
+            !CommonBatchChecks.Calls(typeof(PetalDrift), "OnPlay").Intersect(["AddPetalsToHand", "ConsumeAllPetalsInHand", "Execute"]).Any()));
         checks.Add(("Dreadmark records Nightmare before attacking and applies debuffs afterward",
             CommonBatchChecks.Before(typeof(Dreadmark), "OnPlay", "GetNightmare", "Execute") &&
             CommonBatchChecks.Before(typeof(Dreadmark), "OnPlay", "Execute", "Apply")));

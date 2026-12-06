@@ -33,7 +33,6 @@ public static class ModEntry
         Cards.Rare.DreamEater.Initialize();
         Cards.Common.PetalEdge.Initialize();
         Cards.Uncommon.Dreadmark.Register();
-        Cards.Uncommon.Phantasm.Initialize();
         Cards.Uncommon.LucidAwakeningPower.Initialize();
         Relics.TinyPottedPlant.Initialize();
         ShapingService.Register();

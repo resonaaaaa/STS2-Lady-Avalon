@@ -25,7 +25,7 @@
   "LADY_AVALON_POWER_PETAL_GENERATION_BLOCKED_POWER.title": "昙花一现",
   "LADY_AVALON_POWER_PETAL_GENERATION_BLOCKED_POWER.description": "本回合无法生成新的花瓣。",
   "LADY_AVALON_POWER_DREAM_COCOON_POWER.title": "美妙睡眠",
-  "LADY_AVALON_POWER_DREAM_COCOON_POWER.description": "回合结束时，为手牌中所有处于梦境的牌施加梦境x。",
+  "LADY_AVALON_POWER_DREAM_COCOON_POWER.description": "每次你施加梦境时，获得{Amount}点格挡。",
   "LADY_AVALON_POWER_LUCID_AWAKENING_POWER.title": "清醒梦",
   "LADY_AVALON_POWER_LUCID_AWAKENING_POWER.description": "每回合第一次抽到处于梦境的牌时，使其梦境减少 {Amount} 层。",
   "LADY_AVALON_POWER_CULTIVATION_POWER.title": "栽培",

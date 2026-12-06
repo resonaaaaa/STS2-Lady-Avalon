@@ -44,16 +44,11 @@ internal static class FirstRareChecks
                 type.GetCustomAttributesData().Any(a => a.AttributeType.Name == "RegisterCardAttribute" &&
                     Equals(a.ConstructorArguments[0].Value, typeof(LadyAvalon.LadyAvalonCardPool))));
         }
-        yield return ("R001 creates 1/2 copies after Falling Flower",
-            Values<ImaginaryGarden>("Copies", 1, 2) &&
-            CommonBatchChecks.Before(typeof(ImaginaryGarden), "OnPlay", "ConsumeAllPetalsInHand", "Apply"));
-        yield return ("R001 removes its effect, clones with Retain and preserves the skill cost",
-            CommonBatchChecks.Before(typeof(ImaginaryGardenPower), "AfterCardPlayed", "Remove", "CreateClone") &&
-            CommonBatchChecks.Before(typeof(ImaginaryGardenPower), "AfterCardPlayed", "ApplyKeyword", "AddGeneratedCopyToHand") &&
-            !CommonBatchChecks.Calls(typeof(ImaginaryGardenPower), "AfterCardPlayed").Contains("SetThisTurn"));
-        yield return ("R001 has no end-of-turn removal",
-            typeof(ImaginaryGardenPower).GetMethod("AfterSideTurnEndLate")!.DeclaringType !=
-                typeof(ImaginaryGardenPower));
+        yield return ("R001 generates after the actual Falling Flower consumption and upgrades before adding to hand",
+            CommonBatchChecks.Before(typeof(ImaginaryGarden), "OnPlay", "ConsumeAllPetalsInHand", "GetForCombat") &&
+            CommonBatchChecks.Before(typeof(ImaginaryGarden), "OnPlay", "GetForCombat", "Upgrade") &&
+            CommonBatchChecks.Before(typeof(ImaginaryGarden), "OnPlay", "Upgrade", "AddGeneratedCardToCombat") &&
+            !CommonBatchChecks.Calls(typeof(ImaginaryGarden), "OnPlay").Contains("Apply"));
         yield return ("R002 guards normal Dream cleanup", CommonBatchChecks.Before(typeof(DreamSettlement),
             "AfterCardOnPlay", "RetainsAwakeningBonuses", "ClearState"));
         yield return ("R003 damage per hit 5/7", Values<ThousandfoldAwakening>("Damage", 5, 7));
@@ -61,13 +56,13 @@ internal static class FirstRareChecks
             Values<FirstBloom>("Energy", 2, 3) && Values<FirstBloom>("BloomDraw", 3, 4) &&
             CommonBatchChecks.Before(typeof(FirstBloom), "OnPlay", "GainEnergy", "Draw") &&
             CommonBatchChecks.Before(typeof(FirstBloom), "OnPlay", "Draw", "AddPetalsToDiscard"));
-        yield return ("R005 base damage 20/25", Values<TheFinalBloom>("CalculationBase", 20, 25));
+        yield return ("R005 base damage 30/40", Values<TheFinalBloom>("CalculationBase", 30, 40));
         var scaleDamage = typeof(TheFinalBloom).GetMethod("ScaleDamage", InternalStatic)!;
         decimal Damage(decimal basis, int petals) => (decimal)scaleDamage.Invoke(null, [basis, petals])!;
         yield return ("R005 doubles only at complete groups of ten, for both versions",
-            Damage(20, 0) == 20 && Damage(20, 9) == 20 && Damage(20, 10) == 40 && Damage(20, 19) == 40 &&
-            Damage(20, 20) == 80 && Damage(20, 39) == 160 && Damage(20, 40) == 320 &&
-            Damage(25, 9) == 25 && Damage(25, 10) == 50 && Damage(25, 20) == 100 && Damage(25, 40) == 400);
+            Damage(30, 0) == 30 && Damage(30, 9) == 30 && Damage(30, 10) == 60 && Damage(30, 19) == 60 &&
+            Damage(30, 20) == 120 && Damage(30, 39) == 240 && Damage(30, 40) == 480 &&
+            Damage(40, 9) == 40 && Damage(40, 10) == 80 && Damage(40, 20) == 160 && Damage(40, 40) == 640);
         yield return ("R005 extreme counts fit the native damage range", Damage(25, int.MaxValue) == int.MaxValue);
 
         // A bare player and creature are enough to exercise persistent modifiers without a live Godot combat.
@@ -79,31 +74,6 @@ internal static class FirstRareChecks
         var combat = Bare<CombatState>();
         Field(typeof(CombatState), "<CurrentSide>k__BackingField", combat, CombatSide.Player);
         Field(typeof(Creature), "<CombatState>k__BackingField", owner, combat);
-
-        var oldGarden = new ImaginaryGardenPower();
-        var newerGarden = new ImaginaryGardenPower();
-        foreach (var power in new[] { oldGarden, newerGarden })
-        {
-            Field(typeof(AbstractModel), "<IsMutable>k__BackingField", power, true);
-            Field(typeof(PowerModel), "_owner", power, owner);
-        }
-        var original = cards[typeof(ImaginaryGarden)].Base;
-        var play = new CardPlay
-        {
-            Player = player, Card = original, Target = null, ResultPile = PileType.Exhaust,
-            Resources = default, IsAutoPlay = false, PlayIndex = 0, PlayCount = 1
-        };
-        var setDream = typeof(DreamService).GetMethod("SetState", InternalStatic)!;
-        setDream.Invoke(null, [original, new DreamState { HasDreamState = true, PendingBlockBonus = 12 }]);
-        oldGarden.BeforeCardPlayed(play).GetAwaiter().GetResult();
-        var pending = typeof(ImaginaryGardenPower).GetField("_pendingPlay", InstanceFields)!;
-        yield return ("R001 an existing Garden can copy another Garden; the newly armed effect has no pending play",
-            oldGarden.InstanceType == PowerInstanceType.Instanced &&
-            ReferenceEquals(pending.GetValue(oldGarden), play) && pending.GetValue(newerGarden) is null);
-        setDream.Invoke(null, [original, new DreamState()]);
-        var snapshot = typeof(ImaginaryGardenPower).GetField("_dreamBeforePlay", InstanceFields)!.GetValue(oldGarden);
-        yield return ("R001 captures the skill's Dream state before the play consumes it",
-            snapshot is DreamState { HasDreamState: true, PendingBlockBonus: 12 });
 
         var latent = new LatentPower();
         latent.AfterCreated();

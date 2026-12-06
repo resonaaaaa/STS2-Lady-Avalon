@@ -43,7 +43,7 @@ public sealed class Dreadmark : ModCardTemplate
     public Dreadmark() : base(1, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy, true) { }
     public override string? CustomPortraitPath => "res://LadyAvalon/images/cards/U002_Dreadmark.png";
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(8, ValueProp.Move), new DynamicVar("Debuff", 1), new DynamicVar("AwakenedDebuff", 2)];
+        [new DamageVar(10, ValueProp.Move), new DynamicVar("Debuff", 1), new DynamicVar("AwakenedDebuff", 2)];
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
         var target = cardPlay.Target ?? throw new InvalidOperationException("Dreadmark requires an enemy target.");
@@ -61,7 +61,7 @@ public sealed class Dreadmark : ModCardTemplate
     }
     protected override void OnUpgrade()
     {
-        DynamicVars.Damage.UpgradeValueBy(2);
+        DynamicVars.Damage.UpgradeValueBy(3);
         DynamicVars["Debuff"].UpgradeValueBy(1);
         DynamicVars["AwakenedDebuff"].UpgradeValueBy(1);
     }

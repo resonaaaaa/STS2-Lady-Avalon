@@ -1,11 +1,11 @@
 using System.Reflection;
 using LadyAvalon.Cards.Uncommon;
+using LadyAvalon.Cards.Rare;
 using LadyAvalon.Mechanics.Dream;
 using LadyAvalon.Mechanics.Petals;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.Models;
-using MegaCrit.Sts2.Core.Random;
 
 internal static class FifthUncommonChecks
 {
@@ -21,7 +21,7 @@ internal static class FifthUncommonChecks
             (new CursedBlossom(), CardType.Attack, TargetType.AnyEnemy, 1, 1),
             (new WarmUp(), CardType.Attack, TargetType.AnyEnemy, 1, 1),
             (new FloralOnslaught(), CardType.Attack, TargetType.AnyEnemy, 4, 4),
-            (new Transpose(), CardType.Skill, TargetType.Self, 1, 1),
+            (new Parasite(), CardType.Skill, TargetType.Self, 1, 1),
             (new Pursuit(), CardType.Attack, TargetType.AnyEnemy, 0, 0)
         };
 
@@ -53,10 +53,12 @@ internal static class FifthUncommonChecks
         yield return ("U030 upgrade gains Retain; Dreamtide itself cannot enter Dream",
             !dreamtide.Keywords.Contains(CardKeyword.Retain) && dreamtideUp.Keywords.Contains(CardKeyword.Retain) &&
             !DreamService.CanEnterDream(dreamtide));
-        var (transpose, transposeUp) = upgrades[typeof(Transpose)];
-        yield return ("U034 sees 3/5 cards and neither version Exhausts",
-            transpose.DynamicVars["SampleSize"].BaseValue == 3 && transposeUp.DynamicVars["SampleSize"].BaseValue == 5 &&
-            !transpose.Keywords.Contains(CardKeyword.Exhaust) && !transposeUp.Keywords.Contains(CardKeyword.Exhaust));
+        var (parasite, parasiteUp) = upgrades[typeof(Parasite)];
+        yield return ("U034 selects 1/2 cards for Exhaust, then adds 1/2 Petals",
+            Parasite.DesignId == "U034" && Values<Parasite>("ParasiteCount", 1, 2) &&
+            parasite.Keywords.Count == 0 && parasiteUp.Keywords.Count == 0 &&
+            CommonBatchChecks.Before(typeof(Parasite), "OnPlay", "FromCombatPile", "Exhaust") &&
+            CommonBatchChecks.Before(typeof(Parasite), "OnPlay", "Exhaust", "AddPetalsToHand"));
 
         var turnRecord = typeof(FallingFlowerService).GetNestedType("TurnRecord", BindingFlags.NonPublic)!;
         var record = Activator.CreateInstance(turnRecord, nonPublic: true)!;
@@ -72,21 +74,6 @@ internal static class FifthUncommonChecks
         decimal Cost(int spent) => (decimal)discount.Invoke(null, [4m, spent])!;
         yield return ("U033 discounts cost by actual consumption and caps at zero",
             Cost(0) == 4 && Cost(2) == 2 && Cost(4) == 0 && Cost(9) == 0);
-
-        var sample = typeof(Transpose).GetMethod("SampleDrawPile", BindingFlags.Static | BindingFlags.NonPublic)!;
-        var options = specifications.Select(pair => pair.Card).ToArray();
-        IReadOnlyList<CardModel> Sample(CardModel[] cards, int count) =>
-            (IReadOnlyList<CardModel>)sample.Invoke(null, [cards, new Rng(210UL), count])!;
-        foreach (var count in new[] { 3, 5 })
-        {
-            var selection = Sample(options, count);
-            yield return ($"U034 samples {count} distinct original instances using the combat seed",
-                selection.Count == count && selection.Distinct().Count() == count &&
-                selection.All(options.Contains) && selection.SequenceEqual(Sample(options, count)));
-        }
-        yield return ("U034 presents all options for small piles and none for an empty pile",
-            Sample(options[..2], 3).SequenceEqual(options[..2]) &&
-            Sample(options[..4], 5).SequenceEqual(options[..4]) && Sample([], 5).Count == 0);
 
         yield return ("U027 awakens before moving an existing card to the hand",
             CommonBatchChecks.Before(typeof(FleetingReveriePower), "AfterShuffle", "AwakenDream", "Add"));

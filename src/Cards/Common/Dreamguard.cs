@@ -13,9 +13,9 @@ namespace LadyAvalon.Cards.Common;
 public sealed class Dreamguard : ModCardTemplate
 {
     public const string DesignId = "C013";
-    public Dreamguard() : base(2, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy, true) { }
+    public Dreamguard() : base(1, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy, true) { }
     public override string? CustomPortraitPath => "res://LadyAvalon/images/cards/C013_Dreamguard.png";
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(7, ValueProp.Move)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(4, ValueProp.Move)];
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
         var target = cardPlay.Target ?? throw new InvalidOperationException("Dreamguard requires an enemy target.");
@@ -27,5 +27,5 @@ public sealed class Dreamguard : ModCardTemplate
         if (power is not null && Owner.PlayerCombatState is { } combat)
             power.LastAppliedTurn = combat.TurnNumber;
     }
-    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(3);
+    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(2);
 }
