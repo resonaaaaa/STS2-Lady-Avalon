@@ -39,8 +39,8 @@ internal static class SecondRareChecks
                     Equals(a.ConstructorArguments[0].Value, typeof(LadyAvalon.LadyAvalonCardPool))));
         }
 
-        yield return ("R006 grants permanent Shaping, 1/2",
-            Values<HeroicCreation>("Shaping", 1, 2) &&
+        yield return ("R006 grants permanent Shaping, 2/3",
+            Values<HeroicCreation>("Shaping", 2, 3) &&
             CommonBatchChecks.Calls(typeof(HeroicCreation), "OnPlay").Contains("GainPermanentShaping"));
         yield return ("R007 does not stack and fully removes the old Nightmare before dealing damage and applying new stacks",
             new LingeringDreadPower().StackType == PowerStackType.Single &&

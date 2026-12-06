@@ -45,10 +45,13 @@ internal static class LaterCommonChecks
                 CommonBatchChecks.Before(typeof(OnEdge), "OnPlay", "ApplyNightmare", "Apply")));
             if (card is GentleWake)
             {
-                checks.Add(("Gentle Wake reduces 2/3 layers", card.DynamicVars["DreamReduction"].BaseValue == 2 && up.DynamicVars["DreamReduction"].BaseValue == 3));
-                checks.Add(("Gentle Wake retains at 0 cost in both versions",
-                    card.Keywords.Contains(CardKeyword.Retain) && up.Keywords.Contains(CardKeyword.Retain) &&
+                checks.Add(("Gentle Wake reduces 2 layers in both versions", card.DynamicVars["DreamReduction"].BaseValue == 2 && up.DynamicVars["DreamReduction"].BaseValue == 2));
+                checks.Add(("Gentle Wake retains only on upgrade and costs 0",
+                    !card.Keywords.Contains(CardKeyword.Retain) && up.Keywords.Contains(CardKeyword.Retain) &&
                     up.EnergyCost.GetWithModifiers(CostModifiers.All) == 0));
+                checks.Add(("Gentle Wake selects a pile card and returns it only after reducing Dream",
+                    CommonBatchChecks.Before(typeof(GentleWake), "OnPlay", "FromCombatPile", "ReduceDream") &&
+                    CommonBatchChecks.Before(typeof(GentleWake), "OnPlay", "ReduceDream", "Add")));
             }
             if (card is KickThemWhileDown kick)
                 checks.Add(("C018: Vulnerable 2/3, Common, with updated art",

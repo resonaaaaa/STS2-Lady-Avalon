@@ -16,14 +16,18 @@ public sealed class WakeUpCall : ModCardTemplate
     public WakeUpCall() : base(1, CardType.Skill, CardRarity.Rare, TargetType.Self, true) { }
     public override string? CustomPortraitPath => "res://LadyAvalon/images/cards/R013_Wake-Up Call.png";
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new DynamicVar("WakeDraw", 3)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new DynamicVar("WakeDraw", 2)];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        var drawn = await CardPileCmd.Draw(choiceContext, DynamicVars["WakeDraw"].BaseValue, Owner);
-        foreach (var card in drawn)
+        await CardPileCmd.Draw(choiceContext, DynamicVars["WakeDraw"].BaseValue, Owner);
+        if (CombatManager.Instance.IsOverOrEnding) return;
+
+        var hand = PileType.Hand.GetPile(Owner);
+        foreach (var card in hand.Cards.Where(DreamService.IsAsleep).ToArray())
         {
             if (CombatManager.Instance.IsOverOrEnding) break;
+            if (!hand.Cards.Contains(card)) continue;
             if (await DreamService.AwakenDream(card) && card.Type == CardType.Attack && !card.EnergyCost.CostsX)
             {
                 card.EnergyCost.SetThisCombat(0, reduceOnly: true);
@@ -32,5 +36,9 @@ public sealed class WakeUpCall : ModCardTemplate
         }
     }
 
-    protected override void OnUpgrade() => AddKeyword(CardKeyword.Retain);
+    protected override void OnUpgrade()
+    {
+        DynamicVars["WakeDraw"].UpgradeValueBy(1);
+        AddKeyword(CardKeyword.Retain);
+    }
 }

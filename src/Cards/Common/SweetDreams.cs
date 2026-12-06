@@ -21,11 +21,11 @@ public sealed class SweetDreams : ModCardTemplate, IDreamApplyingCard
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        var draw = PileType.Draw.GetPile(Owner);
-        if (!draw.Cards.Any(DreamService.CanEnterDream)) return;
-        var selection = await CardSelectCmd.FromCombatPile(choiceContext, draw, Owner,
-            new CardSelectorPrefs(SelectionScreenPrompt, 1), DreamService.CanEnterDream);
-        var target = selection.SingleOrDefault();
-        if (target is not null && draw.Cards.Contains(target)) await DreamService.ApplyDream(target, 3);
+        var hand = PileType.Hand.GetPile(Owner);
+        if (!hand.Cards.Any(DreamService.CanEnterDream)) return;
+        var selection = await CardSelectCmd.FromHand(choiceContext, Owner,
+            new CardSelectorPrefs(SelectionScreenPrompt, 1), DreamService.CanEnterDream, this);
+        if (selection.SingleOrDefault() is { } target && hand.Cards.Contains(target))
+            await DreamService.ApplyDream(target, 3);
     }
 }

@@ -23,11 +23,11 @@ public sealed class FloralOnslaught : ModCardTemplate
     {
         modifiedCost = originalCost;
         if (!ReferenceEquals(card, this) || Owner?.PlayerCombatState is not { } combat) return false;
-        modifiedCost = DiscountedCost(originalCost, FallingFlowerService.GetConsumedThisTurn(combat));
+        modifiedCost = DiscountedCost(originalCost, PetalService.GetGeneratedThisTurn(combat));
         return modifiedCost != originalCost;
     }
 
-    internal static decimal DiscountedCost(decimal originalCost, int consumed) => Math.Max(0, originalCost - consumed);
+    internal static decimal DiscountedCost(decimal originalCost, int generated) => Math.Max(0, originalCost - generated);
 
     public override Task AfterPlayerTurnStart(PlayerChoiceContext choiceContext, Player player)
     {
@@ -42,5 +42,5 @@ public sealed class FloralOnslaught : ModCardTemplate
             .WithHitFx("vfx/vfx_attack_slash", null, null).Execute(choiceContext);
     }
 
-    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(5);
+    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(6);
 }

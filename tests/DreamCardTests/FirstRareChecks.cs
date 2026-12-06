@@ -51,7 +51,7 @@ internal static class FirstRareChecks
             !CommonBatchChecks.Calls(typeof(ImaginaryGarden), "OnPlay").Contains("Apply"));
         yield return ("R002 guards normal Dream cleanup", CommonBatchChecks.Before(typeof(DreamSettlement),
             "AfterCardOnPlay", "RetainsAwakeningBonuses", "ClearState"));
-        yield return ("R003 damage per hit 5/7", Values<ThousandfoldAwakening>("Damage", 5, 7));
+        yield return ("R003 damage per hit 7/9", Values<ThousandfoldAwakening>("Damage", 7, 9));
         yield return ("R004 new Energy and draw values, in the intended order",
             Values<FirstBloom>("Energy", 2, 3) && Values<FirstBloom>("BloomDraw", 3, 4) &&
             CommonBatchChecks.Before(typeof(FirstBloom), "OnPlay", "GainEnergy", "Draw") &&

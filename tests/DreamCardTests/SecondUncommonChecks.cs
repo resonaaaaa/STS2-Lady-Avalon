@@ -55,12 +55,12 @@ internal static class SecondUncommonChecks
             cards[1].Upgraded.EnergyCost.GetWithModifiers(CostModifiers.All) == 2);
         yield return ("Dreamshield: 8/10 Block per grant",
             cards[2].Base.DynamicVars.Block.BaseValue == 8 && cards[2].Upgraded.DynamicVars.Block.BaseValue == 10);
-        yield return ("Phantasm: exhausts an Attack before granting 1/2 next-turn Energy",
+        yield return ("Phantasm: attempts to exhaust an Attack before its independent 5/8 Block",
             !cards[3].Base.Keywords.Contains(CardKeyword.Exhaust) && !cards[3].Upgraded.Keywords.Contains(CardKeyword.Exhaust) &&
-            cards[3].Base.DynamicVars["NextTurnEnergy"].BaseValue == 1 &&
-            cards[3].Upgraded.DynamicVars["NextTurnEnergy"].BaseValue == 2 &&
+            cards[3].Base.DynamicVars.Block.BaseValue == 5 &&
+            cards[3].Upgraded.DynamicVars.Block.BaseValue == 8 &&
             CommonBatchChecks.Before(typeof(Phantasm), "OnPlay", "FromHand", "Exhaust") &&
-            CommonBatchChecks.Before(typeof(Phantasm), "OnPlay", "Exhaust", "Apply"));
+            CommonBatchChecks.Before(typeof(Phantasm), "OnPlay", "Exhaust", "GainBlock"));
         var candidate = typeof(Phantasm).GetMethod("IsAttack", BindingFlags.Static | BindingFlags.NonPublic)!;
         bool IsAttack(CardModel card) => (bool)candidate.Invoke(null, [card])!;
         yield return ("Phantasm: accepts Attack cards, including Petal Arrow, and excludes other cards",

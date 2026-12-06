@@ -4,6 +4,7 @@ using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Localization;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Scaffolding.Content;
 
@@ -19,10 +20,14 @@ public sealed class Dreamtide : ModCardTemplate, IDreamApplyingCard
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
         var draw = PileType.Draw.GetPile(Owner);
-        foreach (var card in draw.Cards.Where(DreamService.IsAsleep).ToArray())
+        if (draw.Cards.Any(DreamService.IsAsleep))
         {
-            if (CombatManager.Instance.IsOverOrEnding) return;
-            if (draw.Cards.Contains(card)) await DreamService.ReduceDream(card, 1);
+            var prompt = new LocString("cards", Id.Entry + ".drawSelectionScreenPrompt");
+            var selection = await CardSelectCmd.FromCombatPile(choiceContext, draw, Owner,
+                new CardSelectorPrefs(prompt, 1), DreamService.IsAsleep);
+            if (!CombatManager.Instance.IsOverOrEnding &&
+                selection.SingleOrDefault() is { } card && draw.Cards.Contains(card))
+                await DreamService.AwakenDream(card);
         }
 
         if (CombatManager.Instance.IsOverOrEnding) return;
@@ -35,5 +40,5 @@ public sealed class Dreamtide : ModCardTemplate, IDreamApplyingCard
             await DreamService.ApplyDream(target, 3);
     }
 
-    protected override void OnUpgrade() => AddKeyword(CardKeyword.Retain);
+    protected override void OnUpgrade() => EnergyCost.UpgradeBy(-1);
 }

@@ -20,7 +20,7 @@ public sealed class RiseAndShine : ModCardTemplate
 
     public override string? CustomPortraitPath => "res://LadyAvalon/images/cards/C003_Rise and Shine.tres";
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DynamicVar("DrawCount", 2), new DynamicVar("DreamReduction", 1)];
+        [new DynamicVar("DrawCount", 2), new DynamicVar("DreamReduction", 2)];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
@@ -40,5 +40,5 @@ public sealed class RiseAndShine : ModCardTemplate
             await PlayerCmd.GainEnergy(1, Owner);
     }
 
-    protected override void OnUpgrade() => DynamicVars["DreamReduction"].UpgradeValueBy(1);
+    protected override void OnUpgrade() => AddKeyword(CardKeyword.Retain);
 }

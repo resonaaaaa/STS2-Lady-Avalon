@@ -15,11 +15,11 @@ namespace LadyAvalon.Cards.Starter;
 [RegisterArchaicToothTranscendence(typeof(ParadiseInvitation))]
 public sealed class DreamInvitation : ModCardTemplate, IDreamApplyingCard
 {
-    public DreamInvitation() : base(1, CardType.Skill, CardRarity.Basic, TargetType.Self, true) { }
+    public DreamInvitation() : base(0, CardType.Skill, CardRarity.Basic, TargetType.Self, true) { }
 
     public override string? CustomPortraitPath => "res://LadyAvalon/images/cards/START-01_Dream Invitation.tres";
     public override bool GainsBlock => true;
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(8, ValueProp.Move)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(4, ValueProp.Move)];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
@@ -35,7 +35,7 @@ public sealed class DreamInvitation : ModCardTemplate, IDreamApplyingCard
             await DreamService.ApplyDream(target, 2);
     }
 
-    protected override void OnUpgrade() => EnergyCost.UpgradeBy(-1);
+    protected override void OnUpgrade() => DynamicVars.Block.UpgradeValueBy(3);
 }
 
 

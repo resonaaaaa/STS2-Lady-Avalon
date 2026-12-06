@@ -16,7 +16,7 @@ internal static class CommonBatchChecks
         static bool IsFallingFlower(CardModel card) => card.GetType().GetInterface("IFallingFlowerCard") is not null;
         foreach (var (type, damage, upgradedDamage, cost) in new[]
         {
-            (typeof(Sleepwalking), 8, 10, 1), (typeof(SweetDreams), 0, 0, 0),
+            (typeof(Sleepwalking), 8, 11, 1), (typeof(SweetDreams), 0, 0, 0),
             (typeof(FleetingBloom), 11, 15, 1), (typeof(Cultivation), 8, 11, 1)
         })
         {
@@ -37,10 +37,9 @@ internal static class CommonBatchChecks
                     card.Type == CardType.Attack && card.DynamicVars.Damage.BaseValue == damage &&
                     upgraded.DynamicVars.Damage.BaseValue == upgradedDamage && DreamService.CanEnterDream(card)));
             if (card is Sleepwalking)
-                checks.Add(("Sleepwalking: ALL enemies, Nightmare 6/8, draw 2/3, Exhaust",
+                checks.Add(("Sleepwalking: ALL enemies, Nightmare 6/8, Exhaust",
                     card.TargetType == TargetType.AllEnemies && card.DynamicVars["Nightmare"].BaseValue == 6 &&
                     upgraded.DynamicVars["Nightmare"].BaseValue == 8 &&
-                    card.DynamicVars["DrawCount"].BaseValue == 2 && upgraded.DynamicVars["DrawCount"].BaseValue == 3 &&
                     card.Keywords.Contains(CardKeyword.Exhaust) && upgraded.Keywords.Contains(CardKeyword.Exhaust)));
             if (card is SweetDreams)
             {
@@ -59,9 +58,11 @@ internal static class CommonBatchChecks
         // Inspect the compiled async methods: this proves call placement, not live combat behavior.
         checks.Add(("Sleepwalking: attack Execute precedes Nightmare service",
             Before(typeof(Sleepwalking), "OnPlay", "Execute", "ApplyNightmare")));
-        checks.Add(("Sleepwalking: always draws after applying Nightmare while combat continues",
-            Before(typeof(Sleepwalking), "OnPlay", "ApplyNightmare", "Draw") &&
-            !Calls(typeof(Sleepwalking), "OnPlay").Intersect(["IsReady", "Consume"]).Any()));
+        checks.Add(("Sleepwalking: no draw or special Awakening",
+            !Calls(typeof(Sleepwalking), "OnPlay").Intersect(["Draw", "IsReady", "Consume"]).Any()));
+        checks.Add(("Sweet Dreams applies Dream to a selected hand card",
+            Before(typeof(SweetDreams), "OnPlay", "FromHand", "ApplyDream") &&
+            !Calls(typeof(SweetDreams), "OnPlay").Contains("FromCombatPile")));
         checks.Add(("Fleeting Bloom: attack, then Falling Flower, then Energy",
             Before(typeof(FleetingBloom), "OnPlay", "Execute", "ConsumeAllPetalsInHand") &&
             Before(typeof(FleetingBloom), "OnPlay", "ConsumeAllPetalsInHand", "GainEnergy") &&

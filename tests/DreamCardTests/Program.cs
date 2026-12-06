@@ -2,6 +2,7 @@ using System.Reflection;
 using LadyAvalon.Cards;
 using LadyAvalon.Cards.Common;
 using LadyAvalon.Cards.Rare;
+using LadyAvalon.Cards.Starter;
 using LadyAvalon.Cards.Tokens;
 using LadyAvalon.Mechanics.Dream;
 using MegaCrit.Sts2.Core.Entities.Cards;
@@ -70,9 +71,19 @@ Check("C003 upgrade costs 0 and neither version grants Block", riseUp.EnergyCost
 Check("C003 reduces Dream, then draws and gains Energy",
     CommonBatchChecks.Before(typeof(RiseAndShine), "OnPlay", "ReduceDream", "Draw") &&
     CommonBatchChecks.Before(typeof(RiseAndShine), "OnPlay", "Draw", "GainEnergy"));
-Check("C003 reduces Dream by 1/2 and draws 2 cards on either version",
-    rise.DynamicVars["DreamReduction"].BaseValue == 1 && riseUp.DynamicVars["DreamReduction"].BaseValue == 2 &&
+Check("C003 reduces Dream by 2 and draws 2 cards on either version",
+    rise.DynamicVars["DreamReduction"].BaseValue == 2 && riseUp.DynamicVars["DreamReduction"].BaseValue == 2 &&
     rise.DynamicVars["DrawCount"].BaseValue == 2 && riseUp.DynamicVars["DrawCount"].BaseValue == 2);
+Check("C003 gains Retain only on upgrade", !rise.Keywords.Contains(CardKeyword.Retain) &&
+    riseUp.Keywords.Contains(CardKeyword.Retain));
+var invitation = NewCard<DreamInvitation>();
+var invitationUp = NewCard<DreamInvitation>();
+NativeUpgrade.Apply(invitationUp);
+Check("START-01 costs 0 and gains 4/7 Block before applying Dream",
+    invitation.EnergyCost.GetWithModifiers(CostModifiers.All) == 0 &&
+    invitationUp.EnergyCost.GetWithModifiers(CostModifiers.All) == 0 &&
+    invitation.DynamicVars.Block.BaseValue == 4 && invitationUp.DynamicVars.Block.BaseValue == 7 &&
+    CommonBatchChecks.Before(typeof(DreamInvitation), "OnPlay", "GainBlock", "ApplyDream"));
 Check("all three Common Skills", new CardModel[] { catnap, silhouette, rise }.All(c => c.Type == CardType.Skill && c.Rarity == CardRarity.Common));
 Check("all three registered", new[] { typeof(Catnap), typeof(HerosSilhouette), typeof(RiseAndShine) }.All(t => t.GetCustomAttributesData().Any(a => a.AttributeType.Name == "RegisterCardAttribute")));
 Check("Status Petal cannot enter Dream", !DreamService.CanEnterDream(new Petal()));

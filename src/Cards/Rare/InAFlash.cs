@@ -16,7 +16,7 @@ namespace LadyAvalon.Cards.Rare;
 public sealed class InAFlash : ModCardTemplate, IDreamApplyingCard
 {
     public const string DesignId = "R023";
-    public InAFlash() : base(2, CardType.Skill, CardRarity.Rare, TargetType.Self, true) { }
+    public InAFlash() : base(1, CardType.Skill, CardRarity.Rare, TargetType.Self, true) { }
     public override string? CustomPortraitPath => "res://LadyAvalon/images/cards/R023_In a Flash.png";
     protected override IEnumerable<DynamicVar> CanonicalVars => [new DynamicVar("DreamLayers", 2)];
 
@@ -37,7 +37,7 @@ public sealed class InAFlash : ModCardTemplate, IDreamApplyingCard
 public sealed class InAFlashPower : ModPowerTemplate
 {
     public override PowerType Type => PowerType.Buff;
-    public override PowerStackType StackType => PowerStackType.Counter;
+    public override PowerStackType StackType => PowerStackType.Single;
     public override string? CustomIconPath => "res://LadyAvalon/images/powers/thumbnail/S005_In a Flash.png";
     public override string? CustomBigIconPath => "res://LadyAvalon/images/powers/large/S005_In a Flash.png";
 
@@ -45,6 +45,6 @@ public sealed class InAFlashPower : ModPowerTemplate
         IEnumerable<Creature> participants)
     {
         if (side == CombatSide.Player && participants.Contains(Owner))
-            await PowerCmd.TickDownDuration(this);
+            await PowerCmd.Remove(this);
     }
 }

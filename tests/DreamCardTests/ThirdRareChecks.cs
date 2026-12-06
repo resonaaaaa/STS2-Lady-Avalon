@@ -50,9 +50,10 @@ internal static class ThirdRareChecks
         yield return ("R012 hits for 20/26 before filling the hand with Petals",
             Values<FullBloom>("Damage", 20, 26) &&
             CommonBatchChecks.Before(typeof(FullBloom), "OnPlay", "Execute", "AddPetalsToHand"));
-        yield return ("R013 draws 3 in both versions, before awakening the drawn cards",
-            Values<WakeUpCall>("WakeDraw", 3, 3) &&
-            CommonBatchChecks.Before(typeof(WakeUpCall), "OnPlay", "Draw", "AwakenDream") &&
+        yield return ("R013 draws 2/3 before awakening all sleeping cards in hand",
+            Values<WakeUpCall>("WakeDraw", 2, 3) &&
+            CommonBatchChecks.Before(typeof(WakeUpCall), "OnPlay", "Draw", "GetPile") &&
+            CommonBatchChecks.Before(typeof(WakeUpCall), "OnPlay", "GetPile", "AwakenDream") &&
             CommonBatchChecks.Before(typeof(WakeUpCall), "OnPlay", "get_CostsX", "SetThisCombat"));
         yield return ("R014 normal attack damage is 12/15", Values<SleepTalk>("Damage", 12, 15));
         var calculate = typeof(DreamService).GetMethod("CalculateBonuses", InternalStatic)!;

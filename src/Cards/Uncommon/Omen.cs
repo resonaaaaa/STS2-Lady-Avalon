@@ -1,4 +1,3 @@
-using LadyAvalon.Mechanics.Dream;
 using LadyAvalon.Mechanics.Nightmare;
 using MegaCrit.Sts2.Core.CardSelection;
 using MegaCrit.Sts2.Core.Combat;
@@ -27,17 +26,18 @@ public sealed class Omen : ModCardTemplate
         if (CombatManager.Instance.IsOverOrEnding) return;
 
         var discard = PileType.Discard.GetPile(Owner);
-        if (discard.Cards.Count == 0) return;
-        var selected = await CardSelectCmd.FromCombatPile(choiceContext, discard, Owner,
-            new CardSelectorPrefs(SelectionScreenPrompt, 1));
-        if (CombatManager.Instance.IsOverOrEnding || selected.SingleOrDefault() is not { } card ||
-            !discard.Cards.Contains(card)) return;
+        if (discard.Cards.Count > 0)
+        {
+            var selected = await CardSelectCmd.FromCombatPile(choiceContext, discard, Owner,
+                new CardSelectorPrefs(SelectionScreenPrompt, 1));
+            if (!CombatManager.Instance.IsOverOrEnding &&
+                selected.SingleOrDefault() is { } card && discard.Cards.Contains(card))
+                await CardPileCmd.Add(card, PileType.Draw, CardPilePosition.Top, this);
+        }
 
-        var moved = await CardPileCmd.Add(card, PileType.Draw, CardPilePosition.Top, this);
-        if (moved.success && PileType.Draw.GetPile(Owner).Cards.Contains(card) &&
-            DreamService.IsAsleep(card) && !CombatManager.Instance.IsOverOrEnding)
+        if (!CombatManager.Instance.IsOverOrEnding)
             await PowerCmd.Apply<EnergyNextTurnPower>(choiceContext, Owner.Creature, 1, Owner.Creature, this);
     }
 
-    protected override void OnUpgrade() => DynamicVars["Nightmare"].UpgradeValueBy(3);
+    protected override void OnUpgrade() => DynamicVars["Nightmare"].UpgradeValueBy(4);
 }

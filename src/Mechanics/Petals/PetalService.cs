@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Players;
@@ -15,7 +16,31 @@ public readonly record struct PetalGenerationResult(
 
 public static class PetalService
 {
+    private sealed class TurnRecord
+    {
+        internal int Turn = -1;
+        internal int Generated;
+    }
+
+    private static readonly ConditionalWeakTable<PlayerCombatState, TurnRecord> GeneratedPetals = new();
+
     public static event Action<PetalGenerationResult>? PetalGenerated;
+
+    internal static int GetGeneratedThisTurn(PlayerCombatState combat) =>
+        GeneratedPetals.TryGetValue(combat, out var record) && record.Turn == combat.TurnNumber
+            ? record.Generated
+            : 0;
+
+    private static void RecordGeneration(PlayerCombatState combat, int generated)
+    {
+        var record = GeneratedPetals.GetValue(combat, static _ => new TurnRecord());
+        if (record.Turn != combat.TurnNumber)
+        {
+            record.Turn = combat.TurnNumber;
+            record.Generated = 0;
+        }
+        record.Generated = checked(record.Generated + generated);
+    }
 
     internal static bool IsGenerationBlocked(Player player) =>
         player.Creature.Powers.Any(power => power is PetalGenerationBlockedPower);
@@ -110,6 +135,13 @@ public static class PetalService
 
     private static async Task PublishGeneration(PetalGenerationResult result)
     {
+        if (result.ActualCount > 0 && result.Player.PlayerCombatState is { } playerCombat)
+        {
+            RecordGeneration(playerCombat, result.ActualCount);
+            foreach (var attack in playerCombat.AllCards.OfType<FloralOnslaught>().ToArray())
+                attack.InvokeEnergyCostChanged();
+        }
+
         var generator = result.Player.Creature;
         var observers = result.ActualCount > 0 && generator.CombatState is { } combat
             ? combat.Enemies.SelectMany(enemy => enemy.Powers.OfType<CursedBlossomPower>()).ToArray()

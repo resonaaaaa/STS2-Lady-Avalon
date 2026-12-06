@@ -32,7 +32,6 @@ internal static class StatusDesignChecks
             (new FallenPetalsPlusPower(), "S011_Fallen Petals"),
             (new DreamCocoonPower(), "S012_Dream Cocoon"),
             (new LucidAwakeningPower(), "S013_Lucid Dream"),
-            (new NourishPower(), "S014_Nourish"),
             (new FleetingReveriePower(), "S015_Fleeting Reverie"),
             (new DaylongDreadPower(), "S016_Daylong Dread"),
             (new CursedBlossomPower(), "S017_Cursed Blossom"),
@@ -79,7 +78,7 @@ internal static class StatusDesignChecks
         {
             (new Illusionist(), 2, 1, CardType.Power), (new WitheringGaze(), 1, 1, CardType.Power),
             (new WakeUpService(), 2, 1, CardType.Power), (new Arrowbloom(), 1, 1, CardType.Skill),
-            (new ADayInBloom(), 1, 1, CardType.Power), (new InAFlash(), 2, 2, CardType.Skill),
+            (new ADayInBloom(), 1, 1, CardType.Power), (new InAFlash(), 1, 1, CardType.Skill),
             (new NightlongVigil(), 0, 0, CardType.Skill)
         };
         foreach (var (card, cost, upgradedCost, kind) in newCards)
@@ -106,6 +105,9 @@ internal static class StatusDesignChecks
         yield return ("In a Flash sets the rule before applying Dream, then awakens after Dream commits",
             CommonBatchChecks.Before(typeof(InAFlash), "OnPlay", "Apply", "ApplyDream") &&
             CommonBatchChecks.Before(typeof(DreamService), "ApplyDream", "PublishApplied", "AwakenDream"));
+        yield return ("In a Flash does not stack or extend into the next turn",
+            new InAFlashPower().StackType == PowerStackType.Single &&
+            CommonBatchChecks.Calls(typeof(InAFlashPower), "AfterSideTurnEndLate").Contains("Remove"));
         yield return ("Nightlong Vigil awakens before applying the non-stacking play limit",
             new NightlongVigilPower().DisplayAmount == 2 &&
             CommonBatchChecks.Before(typeof(NightlongVigil), "OnPlay", "AwakenDream", "Apply") &&
@@ -115,8 +117,8 @@ internal static class StatusDesignChecks
             new ArrowbloomPlusPower().InstanceType == PowerInstanceType.Instanced &&
             CommonBatchChecks.Before(typeof(Arrowbloom), "OnPlay", "ConsumeAllPetalsInHand", "Min") &&
             CommonBatchChecks.Before(typeof(ArrowbloomPowerBase), "AfterSideTurnStart", "Remove", "AddPetalArrowsToHand"));
-        yield return ("Nourish and Fleeting Reverie both stack",
-            new NourishPower().StackType == PowerStackType.Counter &&
+        yield return ("Bloom and Fade and Fleeting Reverie both stack",
+            new BloomAndFadePower().StackType == PowerStackType.Counter &&
             new FleetingReveriePower().StackType == PowerStackType.Counter);
     }
 }

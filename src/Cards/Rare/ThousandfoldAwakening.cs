@@ -19,7 +19,7 @@ public sealed class ThousandfoldAwakening : ModCardTemplate
     public override string? CustomPortraitPath => "res://LadyAvalon/images/cards/R003_Thousandfold Awakening.png";
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
-        new DamageVar(5, ValueProp.Move),
+        new DamageVar(7, ValueProp.Move),
         new ComputedDynamicVar("AttackCount", 1, static card => AttackCount(
             card is { IsMutable: true } ? card.Owner?.Creature.CombatState : null), null)
     ];
