@@ -25,7 +25,7 @@ public sealed class DeepSlumber : ModCardTemplate, IDreamApplyingCard
             new CardSelectorPrefs(SelectionScreenPrompt, 1), DreamService.CanEnterDream);
         var target = selection.SingleOrDefault();
         if (target is not null && draw.Cards.Contains(target))
-            await DreamService.ApplyDream(target, 5);
+            await DreamService.ApplyDream(target, 5, choiceContext);
     }
 
     protected override void OnUpgrade() => AddKeyword(CardKeyword.Retain);

@@ -27,7 +27,7 @@ public sealed class Dreamtide : ModCardTemplate, IDreamApplyingCard
                 new CardSelectorPrefs(prompt, 1), DreamService.IsAsleep);
             if (!CombatManager.Instance.IsOverOrEnding &&
                 selection.SingleOrDefault() is { } card && draw.Cards.Contains(card))
-                await DreamService.AwakenDream(card);
+                await DreamService.AwakenDream(card, choiceContext);
         }
 
         if (CombatManager.Instance.IsOverOrEnding) return;
@@ -37,7 +37,7 @@ public sealed class Dreamtide : ModCardTemplate, IDreamApplyingCard
         var selected = await CardSelectCmd.FromHand(choiceContext, Owner,
             new CardSelectorPrefs(SelectionScreenPrompt, 1), DreamService.CanEnterDream, this);
         if (!CombatManager.Instance.IsOverOrEnding && selected.SingleOrDefault() is { } target && hand.Cards.Contains(target))
-            await DreamService.ApplyDream(target, 3);
+            await DreamService.ApplyDream(target, 3, choiceContext);
     }
 
     protected override void OnUpgrade() => EnergyCost.UpgradeBy(-1);

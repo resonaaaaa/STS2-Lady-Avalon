@@ -26,7 +26,7 @@ public sealed class FleetingBloom : ModCardTemplate, IFallingFlowerCard
             .Targeting(target).WithHitFx("vfx/vfx_attack_slash", null, null).Execute(choiceContext);
         if (CombatManager.Instance.IsOverOrEnding) return;
 
-        var consumed = await FallingFlowerService.ConsumeAllPetalsInHand(Owner, choiceContext, this);
+        var consumed = await FallingFlowerService.ResolveForCard(Owner, choiceContext, this, cardPlay);
         if (consumed >= 2 && !CombatManager.Instance.IsOverOrEnding)
             await PlayerCmd.GainEnergy(1, Owner);
     }

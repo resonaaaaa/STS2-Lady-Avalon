@@ -2,7 +2,7 @@
   "LADY_AVALON_POTION_BLOOM_POTION.title": "繁花药水",
   "LADY_AVALON_POTION_BLOOM_POTION.description": "将 {Petals} 张花瓣加入手牌。",
   "LADY_AVALON_POTION_NIGHTMARE_DRINK.title": "噩梦饮料",
-  "LADY_AVALON_POTION_NIGHTMARE_DRINK.description": "对一名敌人施加 {Nightmare} 层噩梦。",
+  "LADY_AVALON_POTION_NIGHTMARE_DRINK.description": "对所有敌人施加 {Nightmare} 层噩梦。",
   "LADY_AVALON_POTION_AVALONS_BLEND.title": "阿瓦隆特调",
   "LADY_AVALON_POTION_AVALONS_BLEND.description": "回复 {Heal} 点生命。如果在战斗中使用，唤醒手牌中所有处于梦境的牌。"
 }

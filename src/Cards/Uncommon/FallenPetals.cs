@@ -11,8 +11,8 @@ namespace LadyAvalon.Cards.Uncommon;
 public sealed class FallenPetals : ModCardTemplate
 {
     public const string DesignId = "U016";
-    internal const int BaseDamage = 7;
-    internal const int UpgradedDamage = 10;
+    internal const int BaseDamage = 6;
+    internal const int UpgradedDamage = 9;
 
     public FallenPetals() : base(1, CardType.Power, CardRarity.Uncommon, TargetType.Self, true) { }
     public override string? CustomPortraitPath => "res://LadyAvalon/images/cards/U016_Fallen Petals.png";

@@ -14,7 +14,7 @@ public sealed class CursedBlossomPower : ModPowerTemplate
 {
     public override PowerType Type => PowerType.Buff;
     public override PowerStackType StackType => PowerStackType.Counter;
-    public override PowerInstanceType InstanceType => PowerInstanceType.InstancedPerApplier;
+    public override PowerInstanceType InstanceType => PowerInstanceType.Instanced;
     public override string? CustomIconPath => "res://LadyAvalon/images/powers/thumbnail/S017_Cursed Blossom.png";
     public override string? CustomBigIconPath => "res://LadyAvalon/images/powers/large/S017_Cursed Blossom.png";
 

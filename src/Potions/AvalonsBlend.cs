@@ -34,7 +34,7 @@ public sealed class AvalonsBlend : ModPotionTemplate
         {
             if (CombatManager.Instance.IsOverOrEnding) break;
             if (hand.Cards.Contains(card))
-                await DreamService.AwakenDream(card);
+                await DreamService.AwakenDream(card, choiceContext);
         }
     }
 }

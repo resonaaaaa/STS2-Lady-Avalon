@@ -12,16 +12,16 @@ namespace LadyAvalon.Cards.Rare;
 [RegisterCard(typeof(LadyAvalonCardPool))]
 public sealed class WakeUpService : ModCardTemplate
 {
-    public const string DesignId = "R020";
-    public WakeUpService() : base(2, CardType.Power, CardRarity.Rare, TargetType.Self, true) { }
-    public override string? CustomPortraitPath => "res://LadyAvalon/images/cards/R020_Wake-Up Service.png";
+    public const string DesignId = "U025";
+    public WakeUpService() : base(1, CardType.Power, CardRarity.Uncommon, TargetType.Self, true) { }
+    public override string? CustomPortraitPath => "res://LadyAvalon/images/cards/U025_Wake-Up Service.png";
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
         await PowerCmd.Apply<WakeUpServicePower>(choiceContext, Owner.Creature, 1, Owner.Creature, this);
     }
 
-    protected override void OnUpgrade() => EnergyCost.UpgradeBy(-1);
+    protected override void OnUpgrade() => AddKeyword(CardKeyword.Innate);
 }
 
 [RegisterPower]
@@ -32,25 +32,12 @@ public sealed class WakeUpServicePower : ModPowerTemplate
     public override string? CustomIconPath => "res://LadyAvalon/images/powers/thumbnail/S023_Wake-Up Service.png";
     public override string? CustomBigIconPath => "res://LadyAvalon/images/powers/large/S023_Wake-Up Service.png";
 
-    protected override string SmartDescriptionLocKey =>
-        $"{Id.Entry}.{(Amount > 1 ? "descriptionPlural" : "description")}";
+    public override PowerInstanceType InstanceType => PowerInstanceType.Instanced;
 
-    private int _turn = -1;
-    private int _used;
-
-    internal void AfterActiveAwakening(CardModel card)
+    internal async Task AfterActiveAwakening(PlayerChoiceContext choiceContext)
     {
-        if (Owner.Player?.PlayerCombatState is not { } combat ||
-            Owner.CombatState?.CurrentSide != CombatSide.Player) return;
-        if (_turn != combat.TurnNumber)
-        {
-            _turn = combat.TurnNumber;
-            _used = 0;
-        }
-        if (_used >= Amount) return;
-        _used++;
-        card.EnergyCost.SetUntilPlayed(0, reduceOnly: true);
-        if (!card.HasStarCostX && card.CurrentStarCost > 0) card.SetStarCostUntilPlayed(0);
-        card.InvokeEnergyCostChanged();
+        if (Owner.Player is not { } player || !Owner.IsAlive || CombatManager.Instance.IsOverOrEnding) return;
+        Flash();
+        await CardPileCmd.Draw(choiceContext, Amount, player);
     }
 }

@@ -1,4 +1,3 @@
-using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -10,14 +9,15 @@ namespace LadyAvalon.Cards.Uncommon;
 [RegisterCard(typeof(LadyAvalonCardPool))]
 public sealed class LucidAwakening : ModCardTemplate
 {
-    public const string DesignId = "U025";
-    public LucidAwakening() : base(1, CardType.Power, CardRarity.Uncommon, TargetType.Self, true) { }
-    public override string? CustomPortraitPath => "res://LadyAvalon/images/cards/U025_Lucid Dream.png";
+    public const string DesignId = "R020";
+    public LucidAwakening() : base(2, CardType.Power, CardRarity.Rare, TargetType.Self, true) { }
+    public override string? CustomPortraitPath => "res://LadyAvalon/images/cards/R020_Lucid Dream.png";
 
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new DynamicVar("DreamReduction", 1)];
+    protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
+    {
+        await PowerCmd.Apply<LucidAwakeningPower>(choiceContext, Owner.Creature, 1, Owner.Creature, this);
+        LucidAwakeningPower.Refresh(Owner);
+    }
 
-    protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay) =>
-        await PowerCmd.Apply<LucidAwakeningPower>(choiceContext, Owner.Creature, DynamicVars["DreamReduction"].BaseValue, Owner.Creature, this);
-
-    protected override void OnUpgrade() => DynamicVars["DreamReduction"].UpgradeValueBy(1);
+    protected override void OnUpgrade() => EnergyCost.UpgradeBy(-1);
 }

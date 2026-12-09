@@ -27,7 +27,7 @@ public sealed class InAFlash : ModCardTemplate, IDreamApplyingCard
         var selected = await CardSelectCmd.FromHand(choiceContext, Owner,
             new CardSelectorPrefs(SelectionScreenPrompt, 1), DreamService.CanEnterDream, this);
         if (selected.SingleOrDefault() is { } card && PileType.Hand.GetPile(Owner).Cards.Contains(card))
-            await DreamService.ApplyDream(card, (int)DynamicVars["DreamLayers"].BaseValue);
+            await DreamService.ApplyDream(card, (int)DynamicVars["DreamLayers"].BaseValue, choiceContext);
     }
 
     protected override void OnUpgrade() => DynamicVars["DreamLayers"].UpgradeValueBy(1);

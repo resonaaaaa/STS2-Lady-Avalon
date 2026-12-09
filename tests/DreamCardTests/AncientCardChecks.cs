@@ -2,11 +2,9 @@ using System.Reflection;
 using LadyAvalon;
 using LadyAvalon.Cards.Ancient;
 using LadyAvalon.Cards.Starter;
-using MegaCrit.Sts2.Core.CardSelection;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.GameActions;
-using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Models;
 using STS2RitsuLib.Interop.AutoRegistration;
 
@@ -32,23 +30,23 @@ internal static class AncientCardChecks
             typeof(LadyAvalonRelicCardPool).IsDefined(typeof(RegisterSharedCardPoolAttribute), false) &&
             !((IEnumerable<CardModel>)filter.Invoke(new LadyAvalonRelicCardPool(),
                 [null, new CardModel[] { invitation, daydreamer }])!).Any());
-        yield return ("Archaic Tooth maps Dream Invitation, while Dusty Tome maps Lady Avalon to Daydreamer",
-            typeof(DreamInvitation).GetCustomAttribute<RegisterArchaicToothTranscendenceAttribute>()?.AncientCardType ==
+        yield return ("Archaic Tooth maps Nightmare Whisper, while Dusty Tome maps Lady Avalon to Daydreamer",
+            typeof(NightmareWhisper).GetCustomAttribute<RegisterArchaicToothTranscendenceAttribute>()?.AncientCardType ==
                 typeof(ParadiseInvitation) &&
             typeof(Daydreamer).GetCustomAttribute<RegisterDustyTomeCardAttribute>()?.CharacterType ==
                 typeof(LadyAvalonCharacter) &&
+            !typeof(DreamInvitation).IsDefined(typeof(RegisterArchaicToothTranscendenceAttribute), false) &&
             !typeof(ParadiseInvitation).IsDefined(typeof(RegisterDustyTomeCardAttribute), false));
 
-        var choice = new CardSelectorPrefs(new LocString("cards", "TEST"), 0, 2) { RequireManualConfirmation = true };
-        yield return ("Paradise Invitation is a zero-cost skill, blocks for 10 and accepts an optional multi-selection",
-            invitation.Type == CardType.Skill && invitation.EnergyCost.GetWithModifiers(CostModifiers.All) == 0 &&
-            invitation.DynamicVars.Block.BaseValue == 10 && choice.MinSelect == 0 && choice.MaxSelect == 2 &&
-            CommonBatchChecks.Before(typeof(ParadiseInvitation), "OnPlay", "GainBlock", "FromHand") &&
-            CommonBatchChecks.Before(typeof(ParadiseInvitation), "OnPlay", "FromHand", "ApplyDream"));
-        _ = invitation.Keywords;
+        yield return ("Nightmare Sneer is a zero-cost single-target Attack that deals 15 and applies 20 Nightmare",
+            invitation.Type == CardType.Attack && invitation.TargetType == TargetType.AnyEnemy &&
+            invitation.EnergyCost.GetWithModifiers(CostModifiers.All) == 0 &&
+            invitation.DynamicVars.Damage.BaseValue == 15 && invitation.DynamicVars["Nightmare"].BaseValue == 20 &&
+            CommonBatchChecks.Before(typeof(ParadiseInvitation), "OnPlay", "Execute", "ApplyNightmare"));
         NativeUpgrade.Apply(invitation);
-        yield return ("Paradise Invitation upgrades to 15 Block at zero cost",
-            invitation.DynamicVars.Block.BaseValue == 15 && invitation.EnergyCost.GetWithModifiers(CostModifiers.All) == 0);
+        yield return ("Nightmare Sneer upgrades to 20 damage and 25 Nightmare at zero cost",
+            invitation.DynamicVars.Damage.BaseValue == 20 && invitation.DynamicVars["Nightmare"].BaseValue == 25 &&
+            invitation.EnergyCost.GetWithModifiers(CostModifiers.All) == 0);
 
         var initialKeywords = daydreamer.Keywords.Count;
         NativeUpgrade.Apply(daydreamer);
@@ -60,6 +58,7 @@ internal static class AncientCardChecks
             new DaydreamerPower().StackType == PowerStackType.Single &&
             CommonBatchChecks.Before(typeof(PlayCardAction), "ExecuteAction", "SpendResources", "OnPlayWrapper") &&
             CommonBatchChecks.Before(typeof(CardModel), "OnPlayWrapper", "BeforeCardPlayed", "OnPlay") &&
-            CommonBatchChecks.Before(typeof(DaydreamerPower), "BeforeCardPlayed", "set_CapturedXValue", "AwakenDream"));
+            CommonBatchChecks.Before(typeof(LadyAvalon.Mechanics.Dream.DreamSettlement), "BeforeCardOnPlay", "get_ChoiceContext", "AwakenBeforePlay") &&
+            CommonBatchChecks.Before(typeof(DaydreamerPower), "AwakenBeforePlay", "set_CapturedXValue", "AwakenDream"));
     }
 }

@@ -1,5 +1,4 @@
-using LadyAvalon.Mechanics.Dream;
-using MegaCrit.Sts2.Core.CardSelection;
+using LadyAvalon.Mechanics.Nightmare;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
@@ -12,33 +11,28 @@ using STS2RitsuLib.Scaffolding.Content;
 namespace LadyAvalon.Cards.Ancient;
 
 [RegisterCard(typeof(LadyAvalonRelicCardPool))]
-public sealed class ParadiseInvitation : ModCardTemplate, IDreamApplyingCard
+public sealed class ParadiseInvitation : ModCardTemplate
 {
     public const string DesignId = "ANCIENT-01";
-    public ParadiseInvitation() : base(0, CardType.Skill, CardRarity.Ancient, TargetType.Self, true) { }
-    public override string? CustomPortraitPath => "res://LadyAvalon/images/cards/ANCIENT-01_Paradise Invitation.tres";
-    public override bool GainsBlock => true;
+    public ParadiseInvitation() : base(0, CardType.Attack, CardRarity.Ancient, TargetType.AnyEnemy, true) { }
+    public override string? CustomPortraitPath => "res://LadyAvalon/images/cards/ANCIENT-01_Nightmare Sneer.tres";
     public override bool CanBeGeneratedInCombat => false;
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(10, ValueProp.Move)];
+    protected override IEnumerable<DynamicVar> CanonicalVars =>
+        [new DamageVar(15, ValueProp.Move), new DynamicVar("Nightmare", 20)];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        await CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block, cardPlay, false);
-        if (CombatManager.Instance.IsOverOrEnding) return;
-
-        var hand = PileType.Hand.GetPile(Owner);
-        var max = Math.Min(2, hand.Cards.Count(DreamService.CanEnterDream));
-        if (max == 0) return;
-
-        var prefs = new CardSelectorPrefs(SelectionScreenPrompt, 0, max) { RequireManualConfirmation = true };
-        var selected = await CardSelectCmd.FromHand(choiceContext, Owner, prefs, DreamService.CanEnterDream, this);
-        foreach (var card in selected.ToArray())
-        {
-            if (CombatManager.Instance.IsOverOrEnding) break;
-            if (hand.Cards.Contains(card))
-                await DreamService.ApplyDream(card, 3);
-        }
+        var target = cardPlay.Target ?? throw new InvalidOperationException("Nightmare Sneer requires an enemy target.");
+        await DamageCmd.Attack(DynamicVars.Damage.BaseValue).FromCard(this, cardPlay).Targeting(target)
+            .WithHitFx("vfx/vfx_attack_slash", null, null).Execute(choiceContext);
+        if (target.IsAlive && !CombatManager.Instance.IsOverOrEnding)
+            await NightmareService.ApplyNightmare(choiceContext, target,
+                (int)DynamicVars["Nightmare"].BaseValue, Owner.Creature, this);
     }
 
-    protected override void OnUpgrade() => DynamicVars.Block.UpgradeValueBy(5);
+    protected override void OnUpgrade()
+    {
+        DynamicVars.Damage.UpgradeValueBy(5);
+        DynamicVars["Nightmare"].UpgradeValueBy(5);
+    }
 }

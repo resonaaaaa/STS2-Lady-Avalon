@@ -17,16 +17,12 @@ public sealed class LucidDreamPower : ModPowerTemplate
     public override string? CustomIconPath => "res://LadyAvalon/images/powers/thumbnail/S008_stream of consciousness.png";
     public override string? CustomBigIconPath => "res://LadyAvalon/images/powers/large/S008_stream of consciousness.png";
 
-    private readonly HashSet<CardModel> _sleepingDraws = new(ReferenceEqualityComparer.Instance);
-
-    internal void RecordSleepingDraw(CardModel card) => _sleepingDraws.Add(card);
-
     public override async Task AfterCardDrawn(PlayerChoiceContext choiceContext, CardModel card, bool fromHandDraw)
     {
         var player = Owner.Player;
         if (player is null || !ReferenceEquals(card.Owner, player) || Amount <= 0 ||
             CombatManager.Instance.IsOverOrEnding) return;
-        if (!_sleepingDraws.Remove(card) && !DreamService.IsAsleep(card)) return;
+        if (!DreamService.IsAsleep(card)) return;
 
         // Bonus draws run through the same native draw hook and can trigger this again.
         await CardPileCmd.Draw(choiceContext, Amount, player);

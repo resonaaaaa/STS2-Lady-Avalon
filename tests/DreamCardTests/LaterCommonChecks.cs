@@ -96,7 +96,7 @@ internal static class LaterCommonChecks
                 checks.Add(("Petal Edge preview adds accumulated damage and all prospective Petal identities",
                     before == 18 && PreviewMultiplier(card) == 15 && PreviewMultiplier(up) == 16));
                 checks.Add(("Petal Edge consumes Petals before calculating and executing its attack",
-                    CommonBatchChecks.Before(typeof(PetalEdge), "OnPlay", "ConsumeAllPetalsInHand", "AddDamageForPetals") &&
+                    CommonBatchChecks.Before(typeof(PetalEdge), "OnPlay", "ResolveForCard", "AddDamageForPetals") &&
                     CommonBatchChecks.Before(typeof(PetalEdge), "OnPlay", "AddDamageForPetals", "Execute")));
             }
         }

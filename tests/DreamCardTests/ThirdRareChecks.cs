@@ -25,7 +25,7 @@ internal static class ThirdRareChecks
         var definitions = new (CardModel Card, CardType Type, TargetType Target, int Cost, CardKeyword[] Base, CardKeyword[] Upgraded)[]
         {
             (new FullBloom(), CardType.Attack, TargetType.AllEnemies, 2, [], []),
-            (new WakeUpCall(), CardType.Skill, TargetType.Self, 1, [CardKeyword.Exhaust], [CardKeyword.Exhaust, CardKeyword.Retain]),
+            (new WakeUpCall(), CardType.Skill, TargetType.Self, 1, [CardKeyword.Exhaust], [CardKeyword.Exhaust]),
             (new SleepTalk(), CardType.Attack, TargetType.AnyEnemy, 1, [], []),
             (new ReapersBloom(), CardType.Attack, TargetType.AnyEnemy, 1, [CardKeyword.Exhaust], [CardKeyword.Exhaust])
         };

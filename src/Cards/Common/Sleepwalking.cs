@@ -19,7 +19,7 @@ public sealed class Sleepwalking : ModCardTemplate
     public override string? CustomPortraitPath => "res://LadyAvalon/images/cards/C004_Sleepwalking.tres";
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(8, ValueProp.Move), new DynamicVar("Nightmare", 6)];
+        [new DamageVar(9, ValueProp.Move), new DynamicVar("Nightmare", 6)];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
@@ -36,7 +36,7 @@ public sealed class Sleepwalking : ModCardTemplate
 
     protected override void OnUpgrade()
     {
-        DynamicVars.Damage.UpgradeValueBy(3);
+        DynamicVars.Damage.UpgradeValueBy(2);
         DynamicVars["Nightmare"].UpgradeValueBy(2);
     }
 }

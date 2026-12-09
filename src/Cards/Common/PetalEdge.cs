@@ -62,7 +62,7 @@ public sealed class PetalEdge : ModCardTemplate, IFallingFlowerCard
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
         var target = cardPlay.Target ?? throw new InvalidOperationException("Petal Edge requires an enemy target.");
-        var consumed = await FallingFlowerService.ConsumeAllPetalsInHand(Owner, choiceContext, this);
+        var consumed = await FallingFlowerService.ResolveForCard(Owner, choiceContext, this, cardPlay);
         var damage = AddDamageForPetals(consumed);
         if (consumed > 0)
             RuntimeAssetRefreshCoordinator.RequestCardsWhere(candidate => ReferenceEquals(candidate, this));

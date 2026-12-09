@@ -34,7 +34,7 @@ public sealed class Catnap : ModCardTemplate, IDreamApplyingCard
             DreamService.CanEnterDream, this);
         var target = selection.SingleOrDefault();
         if (target is not null)
-            await DreamService.ApplyDream(target, 1);
+            await DreamService.ApplyDream(target, 1, choiceContext);
     }
 
     protected override void OnUpgrade() => DynamicVars.Block.UpgradeValueBy(3);

@@ -50,9 +50,9 @@ internal static class SecondRareChecks
         yield return ("R007 captures the trigger result before reapplying through the normal Nightmare path",
             CommonBatchChecks.Before(typeof(NightmareService), "TriggerNightmare", "Invoke", "ApplyNightmare"));
         var strength = CommonBatchChecks.Calls(typeof(DazzlingBlossoms), "OnPlay");
-        var flowerIndex = strength.IndexOf("ConsumeAllPetalsInHand");
-        yield return ("R008 temporary loss 4/6 precedes Falling Flower and permanent loss follows it",
-            Values<DazzlingBlossoms>("StrengthLoss", 4, 6) && strength.Count(call => call == "Apply") == 2 &&
+        var flowerIndex = strength.IndexOf("ResolveForCard");
+        yield return ("R008 temporary loss 8/10 precedes Falling Flower and 2/3 combat loss follows it",
+            Values<DazzlingBlossoms>("StrengthLoss", 8, 10) && Values<DazzlingBlossoms>("PermanentLoss", 2, 3) && strength.Count(call => call == "Apply") == 2 &&
             strength.IndexOf("Apply") < flowerIndex && strength.LastIndexOf("Apply") > flowerIndex);
         yield return ("R009 chooses from the draw pile before the sleeping hand card, without drawing",
             Transpose.DesignId == "R009" &&

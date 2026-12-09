@@ -26,7 +26,7 @@ public sealed class NightlongVigil : ModCardTemplate
         foreach (var card in hand.Cards.Where(DreamService.IsAsleep).ToArray())
         {
             if (CombatManager.Instance.IsOverOrEnding) return;
-            if (hand.Cards.Contains(card)) await DreamService.AwakenDream(card);
+            if (hand.Cards.Contains(card)) await DreamService.AwakenDream(card, choiceContext);
         }
         if (!CombatManager.Instance.IsOverOrEnding &&
             !Owner.Creature.Powers.Any(power => power is NightlongVigilPower))

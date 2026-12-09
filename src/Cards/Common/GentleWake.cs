@@ -25,7 +25,7 @@ public sealed class GentleWake : ModCardTemplate
             new CardSelectorPrefs(SelectionScreenPrompt, 1), DreamService.IsAsleep);
         var target = selection.SingleOrDefault();
         if (target is null || !discard.Cards.Contains(target)) return;
-        if (await DreamService.ReduceDream(target, (int)DynamicVars["DreamReduction"].BaseValue) &&
+        if (await DreamService.ReduceDream(target, (int)DynamicVars["DreamReduction"].BaseValue, choiceContext: choiceContext) &&
             !CombatManager.Instance.IsOverOrEnding && discard.Cards.Contains(target))
             await CardPileCmd.Add(target, PileType.Hand);
     }

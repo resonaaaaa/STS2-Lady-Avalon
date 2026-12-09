@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using LadyAvalon.Cards.Rare;
+using LadyAvalon.Cards.Ancient;
 using LadyAvalon.Cards.Uncommon;
 using LadyAvalon.Mechanics.Petals;
 using MegaCrit.Sts2.Core.Combat;
@@ -18,10 +19,13 @@ public sealed class DreamSettlement : ICardOnPlayHookListener
     private sealed class PlayMarker { }
     private readonly ConditionalWeakTable<CardPlay, PlayMarker> _processed = new();
 
-    public Task<bool> BeforeCardOnPlay(BeforeCardOnPlayContext context)
+    public async Task<bool> BeforeCardOnPlay(BeforeCardOnPlayContext context)
     {
-        FallingFlowerPlayHistory.Record(context.CardPlay);
-        return Task.FromResult(false);
+        var play = context.CardPlay;
+        FallingFlowerPlayHistory.Record(play);
+        if (play.Player.Creature.Powers.OfType<DaydreamerPower>().FirstOrDefault() is { } daydreamer)
+            await daydreamer.AwakenBeforePlay(play, context.ChoiceContext);
+        return false;
     }
 
     public async Task AfterCardOnPlay(AfterCardOnPlayContext context)
@@ -69,7 +73,7 @@ public sealed class DreamSettlement : ICardOnPlayHookListener
             }
 
             if (entersDream && !CombatManager.Instance.IsOverOrEnding)
-                await DreamService.ApplyDream(card, NightmaresGrasp.DreamLayersAfterPlay);
+                await DreamService.ApplyDream(card, NightmaresGrasp.DreamLayersAfterPlay, context.ChoiceContext);
         }
         catch (Exception exception)
         {

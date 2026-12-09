@@ -14,7 +14,7 @@ public sealed class AvalonSwordplay : ModCardTemplate
     public const string DesignId = "C020";
     public AvalonSwordplay() : base(2, CardType.Attack, CardRarity.Common, TargetType.RandomEnemy, true) { }
     public override string? CustomPortraitPath => "res://LadyAvalon/images/cards/C020_Avalon Swordplay.tres";
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(11, ValueProp.Move)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(10, ValueProp.Move)];
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
         if (Owner.Creature.CombatState is not { } combat) return;

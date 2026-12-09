@@ -11,7 +11,7 @@ internal static class PotionChecks
         var specifications = new (PotionModel Potion, PotionRarity Rarity, PotionUsage Usage, TargetType Target, string Variable, int Value)[]
         {
             (new BloomPotion(), PotionRarity.Common, PotionUsage.CombatOnly, TargetType.Self, "Petals", 3),
-            (new NightmareDrink(), PotionRarity.Uncommon, PotionUsage.CombatOnly, TargetType.AnyEnemy, "Nightmare", 10),
+            (new NightmareDrink(), PotionRarity.Uncommon, PotionUsage.CombatOnly, TargetType.AllEnemies, "Nightmare", 15),
             (new AvalonsBlend(), PotionRarity.Rare, PotionUsage.AnyTime, TargetType.Self, "Heal", 10)
         };
 
@@ -27,9 +27,9 @@ internal static class PotionChecks
 
         yield return ("P001 generates through the shared hand-limit and Petal event pipeline",
             CommonBatchChecks.Calls(typeof(BloomPotion), "OnUse").Contains("AddPetalsToHand"));
-        yield return ("P002 validates a live enemy and applies through the shared Nightmare pipeline",
-            CommonBatchChecks.Before(typeof(NightmareDrink), "OnUse", "get_IsAlive", "ApplyNightmare") &&
-            CommonBatchChecks.Before(typeof(NightmareDrink), "OnUse", "get_Side", "ApplyNightmare"));
+        yield return ("P002 enumerates enemies and applies through the shared Nightmare pipeline",
+            CommonBatchChecks.Before(typeof(NightmareDrink), "OnUse", "get_Enemies", "ApplyNightmare") &&
+            CommonBatchChecks.Before(typeof(NightmareDrink), "OnUse", "get_IsOverOrEnding", "ApplyNightmare"));
         yield return ("P003 heals in any room before testing combat and awakening hand cards",
             CommonBatchChecks.Before(typeof(AvalonsBlend), "OnUse", "Heal", "get_CombatState") &&
             CommonBatchChecks.Before(typeof(AvalonsBlend), "OnUse", "get_IsInProgress", "AwakenDream") &&

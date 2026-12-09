@@ -17,9 +17,9 @@ public sealed class Rejuvenation : ModCardTemplate
     public const string DesignId = "C010";
     public Rejuvenation() : base(0, CardType.Skill, CardRarity.Common, TargetType.Self, true) { }
     public override string? CustomPortraitPath => "res://LadyAvalon/images/cards/C010_Rejuvenation.tres";
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new DynamicVar("DiscardLimit", 3)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new DynamicVar("DiscardLimit", 4)];
 
-    protected override void OnUpgrade() => DynamicVars["DiscardLimit"].UpgradeValueBy(1);
+    protected override void OnUpgrade() => AddKeyword(CardKeyword.Retain);
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {

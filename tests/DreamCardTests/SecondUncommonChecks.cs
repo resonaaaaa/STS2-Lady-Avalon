@@ -36,8 +36,8 @@ internal static class SecondUncommonChecks
             cards[0].Base.DynamicVars.Block.BaseValue == 12 && cards[0].Upgraded.DynamicVars.Block.BaseValue == 14 &&
             cards[0].Base.DynamicVars.Energy.BaseValue == 2 && cards[0].Upgraded.DynamicVars.Energy.BaseValue == 3);
         yield return ("Silent Petals: Block then Falling Flower then Energy",
-            CommonBatchChecks.Before(typeof(SilentPetals), "OnPlay", "GainBlock", "ConsumeAllPetalsInHand") &&
-            CommonBatchChecks.Before(typeof(SilentPetals), "OnPlay", "ConsumeAllPetalsInHand", "GainEnergy"));
+            CommonBatchChecks.Before(typeof(SilentPetals), "OnPlay", "GainBlock", "ResolveForCard") &&
+            CommonBatchChecks.Before(typeof(SilentPetals), "OnPlay", "ResolveForCard", "GainEnergy"));
         yield return ("Rousing Blow: 11/15 damage to all enemies and can enter Dream",
             cards[1].Base.DynamicVars.Damage.BaseValue == 11 && cards[1].Upgraded.DynamicVars.Damage.BaseValue == 15 &&
             cards[1].Base.TargetType == TargetType.AllEnemies && DreamService.CanEnterDream(cards[1].Base));

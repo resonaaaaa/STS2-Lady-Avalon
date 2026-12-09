@@ -34,7 +34,7 @@ public sealed class FleetingReveriePower : ModPowerTemplate
             var selected = await CardSelectCmd.FromCombatPile(choiceContext, draw, player,
                 new CardSelectorPrefs(prompt, 1), DreamService.IsAsleep);
             if (CombatManager.Instance.IsOverOrEnding || selected.SingleOrDefault() is not { } card ||
-                !draw.Cards.Contains(card) || !await DreamService.AwakenDream(card)) break;
+                !draw.Cards.Contains(card) || !await DreamService.AwakenDream(card, choiceContext)) break;
 
             if (!CombatManager.Instance.IsOverOrEnding && draw.Cards.Contains(card) &&
                 hand.Cards.Count < CardPile.MaxCardsInHand)

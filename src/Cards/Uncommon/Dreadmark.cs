@@ -34,6 +34,7 @@ public sealed class Dreadmark : ModCardTemplate
     }
     public static int DebuffAmount(CardModel card) =>
         (int)card.DynamicVars[Enhanced.GetValueOrDefault(card) ? "AwakenedDebuff" : "Debuff"].BaseValue;
+    internal static bool HasAwakeningBonus(CardModel card) => Enhanced.GetValueOrDefault(card);
     internal static void RecordAwakening(CardModel card) => Enhanced.Set(card, true);
     internal static void ConsumeAwakening(CardModel card)
     {

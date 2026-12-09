@@ -13,13 +13,13 @@ namespace LadyAvalon.Cards.Uncommon;
 public sealed class CursedBlossom : ModCardTemplate
 {
     public const string DesignId = "U031";
-    internal const int BaseNightmare = 3;
-    internal const int UpgradedNightmare = 5;
+    internal const int BaseNightmare = 4;
+    internal const int UpgradedNightmare = 6;
 
     public CursedBlossom() : base(1, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy, true) { }
     public override string? CustomPortraitPath => "res://LadyAvalon/images/cards/U031_Cursed Blossom.png";
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(9, ValueProp.Move), new DynamicVar("Nightmare", BaseNightmare)];
+        [new DamageVar(11, ValueProp.Move), new DynamicVar("Nightmare", BaseNightmare)];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
@@ -32,5 +32,9 @@ public sealed class CursedBlossom : ModCardTemplate
             Owner.Creature, this);
     }
 
-    protected override void OnUpgrade() => DynamicVars["Nightmare"].UpgradeValueBy(UpgradedNightmare - BaseNightmare);
+    protected override void OnUpgrade()
+    {
+        DynamicVars.Damage.UpgradeValueBy(3);
+        DynamicVars["Nightmare"].UpgradeValueBy(UpgradedNightmare - BaseNightmare);
+    }
 }

@@ -47,8 +47,8 @@ internal static class FifthUncommonChecks
 
         yield return ("U028 Nightmare increase 4/6", Values<DaylongDread>("ExtraNightmare", 4, 6));
         yield return ("U029 Nightmare 8/12", Values<Omen>("Nightmare", 8, 12));
-        yield return ("U031 damage 9/9, Nightmare 3/5", Values<CursedBlossom>("Damage", 9, 9) && Values<CursedBlossom>("Nightmare", 3, 5));
-        yield return ("U032 damage 11/14", Values<WarmUp>("Damage", 11, 14));
+        yield return ("U031 damage 11/14, Nightmare 4/6", Values<CursedBlossom>("Damage", 11, 14) && Values<CursedBlossom>("Nightmare", 4, 6));
+        yield return ("U032 damage 11/15", Values<WarmUp>("Damage", 11, 15));
         yield return ("U033 damage 21/27", Values<FloralOnslaught>("Damage", 21, 27));
         yield return ("U035 damage 6/9", Values<Pursuit>("Damage", 6, 9));
         var (dreamtide, dreamtideUp) = upgrades[typeof(Dreamtide)];
@@ -104,8 +104,8 @@ internal static class FifthUncommonChecks
         yield return ("U031 ordinary generation and transformation both report real Petals",
             CommonBatchChecks.Before(typeof(PetalService), "TransformHandCardToPetal", "TransformTo", "PublishGeneration") &&
             CommonBatchChecks.Before(typeof(PetalService), "AddPetalCardsToPile", "AddGeneratedCardToCombat", "PublishGeneration"));
-        yield return ("U031 and U035 markers stack separately per applier on each target",
-            new CursedBlossomPower().InstanceType == PowerInstanceType.InstancedPerApplier &&
+        yield return ("U031 marks each play separately and U035 tracks its applier",
+            new CursedBlossomPower().InstanceType == PowerInstanceType.Instanced &&
             new PursuitPower().InstanceType == PowerInstanceType.InstancedPerApplier);
         yield return ("U032 attack precedes hand Dream reduction",
             CommonBatchChecks.Before(typeof(WarmUp), "OnPlay", "Execute", "ReduceDream"));

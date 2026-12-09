@@ -41,7 +41,7 @@ internal static class RelicChecks
             CommonBatchChecks.Calls(typeof(SoothingIncense), "AfterDreamApplied").Contains("GainBlock"));
 
         yield return ("Crown resolves from completed Falling Flower after the actual exhausts",
-            CommonBatchChecks.Before(typeof(FallingFlowerService), "ConsumeAllPetalsInHand", "Exhaust", "AfterFallingFlower") &&
+            CommonBatchChecks.Before(typeof(FallingFlowerService), "Resolve", "Exhaust", "AfterFallingFlower") &&
             CommonBatchChecks.Calls(typeof(CrownOfThorns), "AfterFallingFlower").Contains("Damage"));
 
         yield return ("Horror Comic checks Nightmare and uses native temporary Strength",

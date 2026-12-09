@@ -26,6 +26,6 @@ public sealed class SweetDreams : ModCardTemplate, IDreamApplyingCard
         var selection = await CardSelectCmd.FromHand(choiceContext, Owner,
             new CardSelectorPrefs(SelectionScreenPrompt, 1), DreamService.CanEnterDream, this);
         if (selection.SingleOrDefault() is { } target && hand.Cards.Contains(target))
-            await DreamService.ApplyDream(target, 3);
+            await DreamService.ApplyDream(target, 3, choiceContext);
     }
 }

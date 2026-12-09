@@ -45,7 +45,6 @@ internal static class StatusDesignChecks
             (new DreamguardPower(), "S025_Dreamguard"),
             (new CultivationPower(), "S026_Cultivation"),
             (new PursuitPower(), "S027_Pursuit"),
-            (new ImaginaryGardenPower(), "S028_Imaginary Garden"),
             (new ArrowbloomPower(), "S030_Arrowbloom"),
             (new ArrowbloomPlusPower(), "S030_Arrowbloom"),
         };
@@ -77,7 +76,7 @@ internal static class StatusDesignChecks
         var newCards = new (CardModel Card, int Cost, int UpgradedCost, CardType Type)[]
         {
             (new Illusionist(), 2, 1, CardType.Power), (new WitheringGaze(), 1, 1, CardType.Power),
-            (new WakeUpService(), 2, 1, CardType.Power), (new Arrowbloom(), 1, 1, CardType.Skill),
+            (new LucidAwakening(), 2, 1, CardType.Power), (new Arrowbloom(), 1, 1, CardType.Skill),
             (new ADayInBloom(), 1, 1, CardType.Power), (new InAFlash(), 1, 1, CardType.Skill),
             (new NightlongVigil(), 0, 0, CardType.Skill)
         };
@@ -97,8 +96,10 @@ internal static class StatusDesignChecks
             new WhisperingNightmaresPower().StackType == PowerStackType.Counter &&
             CommonBatchChecks.Calls(typeof(WhisperingNightmaresPower), "AfterSideTurnStart")
                 .Count(call => call == "ApplyNightmare") == 1);
-        yield return ("Lucid Dream preserves the sleeping draw before Lucid Awakening wakes it",
-            CommonBatchChecks.Before(typeof(LucidAwakeningPower), "AfterCardDrawnEarly", "RecordSleepingDraw", "ReduceDream"));
+        yield return ("R020 Lucid Dream is Rare, non-stacking, and marks the first eligible play",
+            new LucidAwakening().Rarity == CardRarity.Rare &&
+            new LucidAwakeningPower().StackType == PowerStackType.Single &&
+            CommonBatchChecks.Before(typeof(LucidAwakeningPower), "BeforeCardPlayed", "IsFree", "Refresh"));
         yield return ("Illusionist handles an independent copy before the source is put to sleep",
             CommonBatchChecks.Before(typeof(DreamService), "ApplyDream", "BeforeDreamApplied", "SetState") &&
             CommonBatchChecks.Before(typeof(IllusionistPower), "BeforeDreamApplied", "CreateClone", "AddGeneratedCopyToHand"));
@@ -115,10 +116,25 @@ internal static class StatusDesignChecks
         yield return ("Arrowbloom caps each Falling Flower and keeps each pending effect independent",
             new ArrowbloomPower().InstanceType == PowerInstanceType.Instanced &&
             new ArrowbloomPlusPower().InstanceType == PowerInstanceType.Instanced &&
-            CommonBatchChecks.Before(typeof(Arrowbloom), "OnPlay", "ConsumeAllPetalsInHand", "Min") &&
+            CommonBatchChecks.Before(typeof(Arrowbloom), "OnPlay", "ResolveForCard", "Min") &&
             CommonBatchChecks.Before(typeof(ArrowbloomPowerBase), "AfterSideTurnStart", "Remove", "AddPetalArrowsToHand"));
-        yield return ("Bloom and Fade and Fleeting Reverie both stack",
+        yield return ("Bloom and Fade copies show separate counters while Fleeting Reverie stacks",
+            new BloomAndFadePower().InstanceType == PowerInstanceType.Instanced &&
             new BloomAndFadePower().StackType == PowerStackType.Counter &&
             new FleetingReveriePower().StackType == PowerStackType.Counter);
+        var holiday = new ADayInBloom();
+        holiday.AfterCreated();
+        var extra = holiday.DynamicVars["ExtraPetals"].BaseValue;
+        NativeUpgrade.Apply(holiday);
+        yield return ("A Day in Bloom upgrades the virtual count from two to three and loses Innate",
+            extra == 2 && holiday.DynamicVars["ExtraPetals"].BaseValue == 3 &&
+            !holiday.Keywords.Contains(CardKeyword.Innate));
+        yield return ("Virtual Petals affect the card's result without exhausting extra cards",
+            CommonBatchChecks.Before(typeof(FallingFlowerService), "ResolveForCard", "GetBonus", "Resolve") &&
+            CommonBatchChecks.Calls(typeof(FallingFlowerService), "ResolveForCard").Contains("get_EffectiveConsumedCount") &&
+            CommonBatchChecks.Calls(typeof(FallingFlowerService), "ConsumeAllPetalsInHand").Contains("get_ConsumedCount"));
+        yield return ("Unused Nourish and Imaginary Garden powers are no longer registered",
+            typeof(ADayInBloomPower).Assembly.GetType("LadyAvalon.Cards.Uncommon.NourishPower") is null &&
+            typeof(ADayInBloomPower).Assembly.GetType("LadyAvalon.Cards.Rare.ImaginaryGardenPower") is null);
     }
 }

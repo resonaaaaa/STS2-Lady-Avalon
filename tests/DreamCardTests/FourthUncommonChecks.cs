@@ -1,5 +1,6 @@
 using System.Reflection;
 using LadyAvalon.Cards.Common;
+using LadyAvalon.Cards.Rare;
 using LadyAvalon.Cards.Uncommon;
 using LadyAvalon.Mechanics.Dream;
 using LadyAvalon.Mechanics.Petals;
@@ -23,7 +24,7 @@ internal static class FourthUncommonChecks
             (typeof(NightBloom), CardType.Skill, 0, false, [], []),
             (typeof(Cultivation), CardType.Attack, 1, false, [], []),
             (typeof(DreamCocoon), CardType.Power, 1, false, [], []),
-            (typeof(LucidAwakening), CardType.Power, 1, false, [], [])
+            (typeof(WakeUpService), CardType.Power, 1, false, [], [CardKeyword.Innate])
         };
         var cards = new Dictionary<Type, (CardModel Base, CardModel Upgraded)>();
         foreach (var (type, kind, cost, costsX, baseKeywords, upgradedKeywords) in specifications)
@@ -42,8 +43,8 @@ internal static class FourthUncommonChecks
                 type.GetCustomAttributesData().Any(a => a.AttributeType.Name == "RegisterCardAttribute"));
         }
 
-        yield return ("U016 damage 7/10", Values<FallenPetals>("PetalDamage", 7, 10));
-        yield return ("U017 damage 14/18 and Energy 3/4", Values<LatentPower>("Damage", 14, 18) && Values<LatentPower>("Energy", 3, 4));
+        yield return ("U016 damage 6/9", Values<FallenPetals>("PetalDamage", 6, 9));
+        yield return ("U017 damage 15/19 with two extra draws next turn", Values<LatentPower>("Damage", 15, 19) && Values<LatentPower>("NextTurnDraw", 2, 2));
         yield return ("U018 Wake of Dread damage 4/7 and newly numbered art",
             Values<WakeOfDread>("Damage", 4, 7) && WakeOfDread.DesignId == "U018" &&
             new WakeOfDread().CustomPortraitPath?.EndsWith("/U018_Wake of Dread.png", StringComparison.Ordinal) == true);
@@ -62,24 +63,37 @@ internal static class FourthUncommonChecks
         bonus.GetMethod("Register", StaticInternal)!.Invoke(null, null);
         var publish = typeof(DreamEvents).GetMethod("PublishAwakened", StaticInternal)!;
         bool Ready(CardModel card) => (bool)bonus.GetMethod("IsReady", StaticInternal)!.Invoke(null, [card])!;
-        var latent = cards[typeof(LatentPower)].Base;
+        var latent = cards[typeof(LatentPower)].Upgraded;
         var coordinated = cards[typeof(CoordinatedAssault)].Upgraded;
-        yield return ("U017/U020: no bonus before awakening", !Ready(latent) && !Ready(coordinated));
-        publish.Invoke(null, [latent, new DreamState()]);
+        var otherCoordinated = cards[typeof(CoordinatedAssault)].Base;
+        yield return ("U020: no bonus before awakening", !Ready(coordinated));
         publish.Invoke(null, [latent, new DreamState()]);
         publish.Invoke(null, [coordinated, new DreamState()]);
-        yield return ("U017/U020: awakening affects only the awakened instance",
-            Ready(latent) && Ready(coordinated) && !Ready(cards[typeof(LatentPower)].Upgraded));
-        bonus.GetMethod("Consume", StaticInternal)!.Invoke(null, [latent]);
-        yield return ("U017/U020: one consumption clears repeated awakenings on that instance",
-            !Ready(latent) && Ready(coordinated));
-        var sleepwalking = new Sleepwalking();
-        publish.Invoke(null, [sleepwalking, new DreamState()]);
-        yield return ("C004: waking does not grant a special Awakening effect", !Ready(sleepwalking));
+        yield return ("U020: deferred Awakening affects only the awakened instance", Ready(coordinated) && !Ready(otherCoordinated) && !Ready(latent));
+        var eligible = typeof(DreamService).GetMethod("HasPendingAwakeningBonus", StaticInternal)!;
+        bool Eligible(CardModel card) => (bool)eligible.Invoke(null, [card])!;
+        yield return ("R020 recognizes a deferred Awakening even with zero Shaping", Eligible(coordinated) && !Eligible(latent));
+        var setState = typeof(DreamService).GetMethod("SetState", StaticInternal)!;
+        setState.Invoke(null, [latent, new DreamState { HasDreamState = true, PendingDamageBonus = 4 }]);
+        yield return ("R020 recognizes pending universal damage on an awake card", Eligible(latent));
+        setState.Invoke(null, [latent, new DreamState { HasDreamState = true, PendingDamageBonus = 4, RemainingLayers = 1 }]);
+        yield return ("R020 excludes sleeping cards even with recorded Dream damage", !Eligible(latent));
+        bonus.GetMethod("Consume", StaticInternal)!.Invoke(null, [coordinated]);
+        yield return ("R020 excludes a settled card", !Eligible(coordinated));
 
-        yield return ("U017: attack precedes Energy gain and bonus consumption",
-            CommonBatchChecks.Before(typeof(LatentPower), "OnPlay", "Execute", "GainEnergy") &&
-            CommonBatchChecks.Before(typeof(LatentPower), "OnPlay", "GainEnergy", "Consume"));
+        var wake = typeof(LatentPower).GetMethod("AfterAwakening", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        var costs = new[] { 2, 1, 0, 0 };
+        var actual = new List<int> { latent.EnergyCost.GetWithModifiers(CostModifiers.All) };
+        for (var i = 0; i < 3; i++)
+        {
+            wake.Invoke(latent, null);
+            actual.Add(latent.EnergyCost.GetWithModifiers(CostModifiers.All));
+        }
+        yield return ("U017: repeated awakenings reduce this card's combat cost, capped at zero",
+            actual.SequenceEqual(costs) && cards[typeof(LatentPower)].Base.EnergyCost.GetWithModifiers(CostModifiers.All) == 2 &&
+            CommonBatchChecks.Before(typeof(DreamService), "ReduceDreamCore", "ReduceState", "AfterAwakening"));
+        yield return ("U017 queues a delayed draw after attacking",
+            CommonBatchChecks.Before(typeof(LatentPower), "OnPlay", "Execute", "Apply"));
         yield return ("U019: Block precedes temporary Shaping",
             CommonBatchChecks.Before(typeof(AvalonsBlessing), "OnPlay", "GainBlock", "GainTemporaryShaping"));
         yield return ("U021: Energy gain precedes generation lock",
@@ -89,15 +103,14 @@ internal static class FourthUncommonChecks
             CommonBatchChecks.Before(typeof(PetalService), "TransformHandCardToPetal", "IsGenerationBlocked", "TransformTo"));
         yield return ("C018: test Nightmare before applying Vulnerable",
             CommonBatchChecks.Before(typeof(KickThemWhileDown), "OnPlay", "GetNightmare", "Apply"));
-        yield return ("U024 awards 4/6 Block after each successful Dream application",
-            Values<DreamCocoon>("CocoonBlock", 4, 6) &&
-            new DreamCocoonPower().StackType == PowerStackType.Counter &&
-            CommonBatchChecks.Before(typeof(DreamService), "ApplyDream", "PublishApplied", "AfterDreamApplied") &&
-            CommonBatchChecks.Calls(typeof(DreamCocoonPower), "AfterDreamApplied").Contains("GainBlock"));
-        yield return ("U025 stacks 1/2 layers of reduction independently of U010",
-            Values<LucidAwakening>("DreamReduction", 1, 2) &&
-            new LucidAwakeningPower().StackType == PowerStackType.Counter &&
-            new LucidDreamPower().StackType == PowerStackType.Counter);
+        yield return ("U024 grants 5/7 Block per dreaming card in hand at turn end",
+            Values<DreamCocoon>("CocoonBlock", 5, 7) &&
+            new DreamCocoonPower().InstanceType == PowerInstanceType.Instanced &&
+            CommonBatchChecks.Before(typeof(DreamCocoonPower), "BeforeSideTurnEnd", "Count", "GainBlock"));
+        yield return ("U025 grants one independent draw per active awakening",
+            new WakeUpServicePower().InstanceType == PowerInstanceType.Instanced &&
+            CommonBatchChecks.Calls(typeof(WakeUpServicePower), "AfterActiveAwakening").Contains("Draw") &&
+            CommonBatchChecks.Calls(typeof(DreamService), "RewardActiveAwakening").Contains("AfterActiveAwakening"));
 
         bool Values<T>(string name, int baseValue, int upgradedValue)
         {

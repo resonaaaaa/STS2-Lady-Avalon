@@ -19,7 +19,7 @@ public sealed class Arrowbloom : ModCardTemplate, IFallingFlowerCard
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        var petals = await FallingFlowerService.ConsumeAllPetalsInHand(Owner, choiceContext, this);
+        var petals = await FallingFlowerService.ResolveForCard(Owner, choiceContext, this, cardPlay);
         var amount = Math.Min(petals, 3);
         if (amount == 0 || CombatManager.Instance.IsOverOrEnding) return;
 

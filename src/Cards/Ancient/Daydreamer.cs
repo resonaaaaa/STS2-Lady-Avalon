@@ -56,7 +56,7 @@ public sealed class DaydreamerPower : ModPowerTemplate
         return needsFee;
     }
 
-    public override async Task BeforeCardPlayed(CardPlay cardPlay)
+    internal async Task AwakenBeforePlay(CardPlay cardPlay, PlayerChoiceContext choiceContext)
     {
         var card = cardPlay.Card;
         if (cardPlay.IsAutoPlay || cardPlay.PlayIndex != 0 || !HasSleepingCard(card)) return;
@@ -64,6 +64,6 @@ public sealed class DaydreamerPower : ModPowerTemplate
         // Native X-cost payment spends all available Energy. Its first point is the wake fee.
         if (card.EnergyCost.CostsX)
             card.EnergyCost.CapturedXValue = Math.Max(0, card.EnergyCost.CapturedXValue - AwakeningCost);
-        await DreamService.AwakenDream(card);
+        await DreamService.AwakenDream(card, choiceContext);
     }
 }

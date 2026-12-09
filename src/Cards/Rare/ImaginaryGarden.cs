@@ -20,7 +20,7 @@ public sealed class ImaginaryGarden : ModCardTemplate, IFallingFlowerCard
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        var consumed = await FallingFlowerService.ConsumeAllPetalsInHand(Owner, choiceContext, this);
+        var consumed = await FallingFlowerService.ResolveForCard(Owner, choiceContext, this, cardPlay);
         if (consumed == 0 || CombatManager.Instance.IsOverOrEnding) return;
 
         var hand = PileType.Hand.GetPile(Owner);

@@ -27,7 +27,7 @@ public sealed class Afterglow : ModCardTemplate, IDreamApplyingCard
         var selection = await CardSelectCmd.FromCombatPile(choiceContext, discard, Owner,
             new CardSelectorPrefs(SelectionScreenPrompt, 1), DreamService.CanEnterDream);
         var target = selection.SingleOrDefault();
-        if (target is not null && discard.Cards.Contains(target)) await DreamService.ApplyDream(target, 2);
+        if (target is not null && discard.Cards.Contains(target)) await DreamService.ApplyDream(target, 2, choiceContext);
     }
     protected override void OnUpgrade() => DynamicVars.Block.UpgradeValueBy(3);
 }

@@ -37,8 +37,8 @@ public sealed class PetalShower : ModCardTemplate, IFallingFlowerCard
         await CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block, cardPlay, false);
         if (CombatManager.Instance.IsOverOrEnding) return;
 
-        var consumed = await FallingFlowerService.ConsumeAllPetalsInHand(
-            Owner, choiceContext, this);
+        var consumed = await FallingFlowerService.ResolveForCard(
+            Owner, choiceContext, this, cardPlay);
         if (CombatManager.Instance.IsOverOrEnding) return;
 
         await GrantBlockForEachPetal(consumed, async index =>

@@ -60,11 +60,29 @@ internal static class ThirdUncommonChecks
         yield return ("Bloom and Fade rewards once at six Petal exhausts and resets next turn",
             !TryReward(1, 5) && TryReward(1, 6) && !TryReward(1, 8) &&
             !TryReward(2, 2) && TryReward(2, 7) && !TryReward(2, 7));
+        var progress = typeof(BloomAndFadePower).GetMethod("UpdateRemaining", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        var secondBloom = new BloomAndFadePower();
+        bool Shows(BloomAndFadePower power, int count) =>
+            power.DisplayAmount == count && power.DynamicVars["RemainingPetals"].BaseValue == count;
+        yield return ("Bloom and Fade starts each new status at six", Shows(bloom, 6) && Shows(secondBloom, 6));
+        progress.Invoke(bloom, [2]);
+        yield return ("Bloom and Fade updates its icon and description on the same instance",
+            Shows(bloom, 4) && Shows(secondBloom, 6));
+        progress.Invoke(secondBloom, [2]);
+        yield return ("Multiple copies show the same progress when updated from the same turn history",
+            Shows(bloom, 4) && Shows(secondBloom, 4));
+        progress.Invoke(bloom, [9]);
+        yield return ("Bloom and Fade never displays a negative remainder after the threshold", Shows(bloom, 0));
+        progress.Invoke(bloom, [0]);
+        yield return ("Bloom and Fade returns to six when the turn history clears", Shows(bloom, 6));
         yield return ("Bloom and Fade checks native exhaust history before queuing next-turn Energy",
-            CommonBatchChecks.Before(typeof(BloomAndFadePower), "AfterCardExhausted", "get_History", "TryRecordReward") &&
-            CommonBatchChecks.Before(typeof(BloomAndFadePower), "AfterCardExhausted", "TryRecordReward", "Apply"));
+            CommonBatchChecks.Before(typeof(BloomAndFadePower), "AfterCardExhausted", "IsPetal", "UpdateProgress") &&
+            CommonBatchChecks.Calls(typeof(BloomAndFadePower), "CountConsumed").Contains("get_History") &&
+            CommonBatchChecks.Before(typeof(BloomAndFadePower), "UpdateProgress", "CountConsumed", "TryRecordReward") &&
+            CommonBatchChecks.Before(typeof(BloomAndFadePower), "UpdateProgress", "TryRecordReward", "Apply"));
         yield return ("Dreamflower applies Dream before generating Petals, without an Energy reward",
-            CommonBatchChecks.Before(typeof(Dreamflower), "OnPlay", "ApplyDream", "AddPetalsToHand") &&
+            CommonBatchChecks.Before(typeof(Dreamflower), "OnPlay", "ApplyDream", "ApplyKeyword") &&
+            CommonBatchChecks.Before(typeof(Dreamflower), "OnPlay", "ApplyKeyword", "AddPetalsToHand") &&
             !CommonBatchChecks.Calls(typeof(Dreamflower), "OnPlay").Contains("GainEnergy"));
     }
 }

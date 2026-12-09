@@ -20,7 +20,7 @@ public sealed class PetalStroll : ModCardTemplate, IFallingFlowerCard
         await CardPileCmd.Draw(choiceContext, 1, Owner);
         if (CombatManager.Instance.IsOverOrEnding) return;
 
-        var consumed = await FallingFlowerService.ConsumeAllPetalsInHand(Owner, choiceContext, this);
+        var consumed = await FallingFlowerService.ResolveForCard(Owner, choiceContext, this, cardPlay);
         var additionalDraw = consumed / 2;
         if (additionalDraw > 0 && !CombatManager.Instance.IsOverOrEnding)
             await CardPileCmd.Draw(choiceContext, additionalDraw, Owner);

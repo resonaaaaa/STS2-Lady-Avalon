@@ -14,7 +14,7 @@ public sealed class DreamCocoon : ModCardTemplate
     public DreamCocoon() : base(1, CardType.Power, CardRarity.Uncommon, TargetType.Self, true) { }
     public override string? CustomPortraitPath => "res://LadyAvalon/images/cards/U024_Dream Cocoon.png";
 
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new DynamicVar("CocoonBlock", 4)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new DynamicVar("CocoonBlock", 5)];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay) =>
         await PowerCmd.Apply<DreamCocoonPower>(choiceContext, Owner.Creature, DynamicVars["CocoonBlock"].BaseValue, Owner.Creature, this);

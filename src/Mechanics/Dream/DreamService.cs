@@ -1,5 +1,6 @@
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Combat;
+using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Nodes.Cards.Holders;
 using MegaCrit.Sts2.Core.Nodes.Combat;
@@ -44,6 +45,11 @@ public static class DreamService
 
     public static bool CanEnterDream(CardModel card) =>
         card.Type is CardType.Attack or CardType.Skill && card is not IDreamApplyingCard;
+
+    internal static bool HasPendingAwakeningBonus(CardModel card) =>
+        !IsAsleep(card) &&
+        ((IsAwakened(card) && (Damage.GetValueOrDefault(card) > 0 || Block.GetValueOrDefault(card) > 0)) ||
+            AwakeningBonus.IsReady(card) || (card is Dreadmark && Dreadmark.HasAwakeningBonus(card)));
 
     internal static bool RetainsAwakeningBonuses(CardModel card) =>
         card.IsMutable && card.Owner?.Creature.Powers.Any(power => power is NightmareFormPower) == true;
@@ -101,7 +107,8 @@ public static class DreamService
     }
 
     // Returns true only when this reduction awakens the card. Pending bonuses remain intact.
-    public static async Task<bool> ReduceDream(CardModel card, int layers, bool isActive = true)
+    public static async Task<bool> ReduceDream(CardModel card, int layers, bool isActive = true,
+        PlayerChoiceContext? choiceContext = null)
     {
         ArgumentNullException.ThrowIfNull(card);
         if (layers <= 0)
@@ -112,23 +119,29 @@ public static class DreamService
         var awakened = ReduceDreamCore(card, state, layers);
         ModEntry.Logger?.Info($"Dream reduced on {card.Id} instance={card.GetHashCode()}: -{layers}, remaining={state.RemainingLayers}, awakened={awakened}.");
         if (awakened && isActive)
-            await RewardActiveAwakening(card);
+            await RewardActiveAwakening(card, choiceContext);
         return awakened;
     }
 
-    internal static async Task<bool> AwakenDream(CardModel card)
+    internal static async Task<bool> AwakenDream(CardModel card, PlayerChoiceContext? choiceContext = null)
     {
         if (!TryGetState(card, out var state) || state is not { RemainingLayers: > 0 } ||
             !ReduceDreamCore(card, state, state.RemainingLayers)) return false;
 
-        await RewardActiveAwakening(card);
+        await RewardActiveAwakening(card, choiceContext);
         return true;
     }
 
-    private static async Task RewardActiveAwakening(CardModel card)
+    private static async Task RewardActiveAwakening(CardModel card, PlayerChoiceContext? choiceContext)
     {
         var player = card.Owner;
-        player.Creature.Powers.OfType<WakeUpServicePower>().FirstOrDefault()?.AfterActiveAwakening(card);
+        var services = player.Creature.Powers.OfType<WakeUpServicePower>().ToArray();
+        if (services.Length > 0)
+        {
+            choiceContext ??= new ThrowingPlayerChoiceContext();
+            foreach (var service in services)
+                await service.AfterActiveAwakening(choiceContext);
+        }
         if (player.Relics.OfType<AnnoyingAlarmClock>().FirstOrDefault() is { } clock)
             await clock.AfterActiveAwakening();
     }
@@ -139,11 +152,16 @@ public static class DreamService
         SetState(card, state);
         if (awakened && card is RousingBlow rousingBlow)
             rousingBlow.AfterAwakening();
-        RefreshDescription(card);
         if (!awakened)
+        {
+            RefreshDescription(card);
             return false;
+        }
 
+        if (card is LatentPower latent)
+            latent.AfterAwakening();
         DreamEvents.PublishAwakened(card, state);
+        RefreshDescription(card);
         if (card.Owner?.Creature.CombatState is { } combat)
             RuntimeAssetRefreshCoordinator.RequestCardsWhere(candidate =>
                 candidate is ThousandfoldAwakening { IsMutable: true } &&
@@ -168,11 +186,12 @@ public static class DreamService
         RuntimeAssetRefreshCoordinator.RequestCardsWhere(candidate => ReferenceEquals(candidate, card));
         if (NPlayerHand.Instance?.GetCardHolder(card) is NHandCardHolder holder)
             holder.UpdateCard();
-        if (card.IsMutable && DaydreamerPower.EnablesManualPlay(card))
+        if (card.IsMutable && (DaydreamerPower.EnablesManualPlay(card) ||
+            card.Owner?.Creature.Powers.Any(power => power is LucidAwakeningPower) == true))
             card.InvokeEnergyCostChanged();
     }
 
-    public static async Task<bool> ApplyDream(CardModel card, int layers)
+    public static async Task<bool> ApplyDream(CardModel card, int layers, PlayerChoiceContext? choiceContext = null)
     {
         ArgumentNullException.ThrowIfNull(card);
         if (layers <= 0)
@@ -207,13 +226,11 @@ public static class DreamService
             $"+{layers} layers, shaping={shaping}, +{addedDamage} damage, +{addedBlock} block; " +
             $"remaining={state.RemainingLayers}, pendingDamage={state.PendingDamageBonus}, pendingBlock={state.PendingBlockBonus}.");
         DreamEvents.PublishApplied(card, state);
-        if (card.Owner.Creature.Powers.OfType<DreamCocoonPower>().FirstOrDefault() is { } cocoon)
-            await cocoon.AfterDreamApplied();
         if (card.Owner.Relics.OfType<SoothingIncense>().FirstOrDefault() is { } incense)
             await incense.AfterDreamApplied();
         if (!CombatManager.Instance.IsOverOrEnding &&
             card.Owner.Creature.Powers.Any(power => power is InAFlashPower { Amount: > 0 }))
-            await AwakenDream(card);
+            await AwakenDream(card, choiceContext);
         return true;
     }
 

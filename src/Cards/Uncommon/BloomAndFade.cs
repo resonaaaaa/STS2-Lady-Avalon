@@ -14,9 +14,13 @@ public sealed class BloomAndFade : ModCardTemplate
     public BloomAndFade() : base(2, CardType.Power, CardRarity.Uncommon, TargetType.Self, true) { }
     public override string? CustomPortraitPath => "res://LadyAvalon/images/cards/U012_Bloom and Fade.png";
 
-    protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay) =>
-        await PowerCmd.Apply<BloomAndFadePower>(choiceContext, Owner.Creature,
+    protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
+    {
+        var power = await PowerCmd.Apply<BloomAndFadePower>(choiceContext, Owner.Creature,
             1, Owner.Creature, this);
+        if (power is not null)
+            await power.UpdateProgress(choiceContext);
+    }
 
     protected override void OnUpgrade() => EnergyCost.UpgradeBy(-1);
 }

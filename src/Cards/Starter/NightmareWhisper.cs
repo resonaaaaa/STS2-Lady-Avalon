@@ -5,12 +5,14 @@ using MegaCrit.Sts2.Core.Helpers;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.ValueProps;
 using LadyAvalon.Mechanics.Nightmare;
+using LadyAvalon.Cards.Ancient;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Scaffolding.Content;
 
 namespace LadyAvalon.Cards.Starter;
 
 [RegisterCard(typeof(LadyAvalonCardPool))]
+[RegisterArchaicToothTranscendence(typeof(ParadiseInvitation))]
 public sealed class NightmareWhisper : ModCardTemplate
 {
     public NightmareWhisper() : base(1, CardType.Attack, CardRarity.Basic, TargetType.AnyEnemy, true) { }

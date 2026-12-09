@@ -28,7 +28,7 @@ public sealed class WakeUpCall : ModCardTemplate
         {
             if (CombatManager.Instance.IsOverOrEnding) break;
             if (!hand.Cards.Contains(card)) continue;
-            if (await DreamService.AwakenDream(card) && card.Type == CardType.Attack && !card.EnergyCost.CostsX)
+            if (await DreamService.AwakenDream(card, choiceContext) && card.Type == CardType.Attack && !card.EnergyCost.CostsX)
             {
                 card.EnergyCost.SetThisCombat(0, reduceOnly: true);
                 card.InvokeEnergyCostChanged();
@@ -36,9 +36,5 @@ public sealed class WakeUpCall : ModCardTemplate
         }
     }
 
-    protected override void OnUpgrade()
-    {
-        DynamicVars["WakeDraw"].UpgradeValueBy(1);
-        AddKeyword(CardKeyword.Retain);
-    }
+    protected override void OnUpgrade() => DynamicVars["WakeDraw"].UpgradeValueBy(1);
 }

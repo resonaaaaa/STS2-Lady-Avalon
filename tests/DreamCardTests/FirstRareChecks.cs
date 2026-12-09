@@ -45,7 +45,7 @@ internal static class FirstRareChecks
                     Equals(a.ConstructorArguments[0].Value, typeof(LadyAvalon.LadyAvalonCardPool))));
         }
         yield return ("R001 generates after the actual Falling Flower consumption and upgrades before adding to hand",
-            CommonBatchChecks.Before(typeof(ImaginaryGarden), "OnPlay", "ConsumeAllPetalsInHand", "GetForCombat") &&
+            CommonBatchChecks.Before(typeof(ImaginaryGarden), "OnPlay", "ResolveForCard", "GetForCombat") &&
             CommonBatchChecks.Before(typeof(ImaginaryGarden), "OnPlay", "GetForCombat", "Upgrade") &&
             CommonBatchChecks.Before(typeof(ImaginaryGarden), "OnPlay", "Upgrade", "AddGeneratedCardToCombat") &&
             !CommonBatchChecks.Calls(typeof(ImaginaryGarden), "OnPlay").Contains("Apply"));
@@ -75,7 +75,7 @@ internal static class FirstRareChecks
         Field(typeof(CombatState), "<CurrentSide>k__BackingField", combat, CombatSide.Player);
         Field(typeof(Creature), "<CombatState>k__BackingField", owner, combat);
 
-        var latent = new LatentPower();
+        var latent = new CoordinatedAssault();
         latent.AfterCreated();
         NativeUpgrade.Apply(latent);
         Field(typeof(CardModel), "_owner", latent, player);

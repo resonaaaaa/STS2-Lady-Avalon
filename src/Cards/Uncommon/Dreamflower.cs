@@ -28,8 +28,10 @@ public sealed class Dreamflower : ModCardTemplate, IDreamApplyingCard
             var selection = await CardSelectCmd.FromHand(choiceContext, Owner,
                 new CardSelectorPrefs(SelectionScreenPrompt, 1), DreamService.CanEnterDream, this);
             var target = selection.SingleOrDefault();
-            if (target is not null && hand.Cards.Contains(target))
-                await DreamService.ApplyDream(target, 2);
+            if (target is not null && hand.Cards.Contains(target) &&
+                await DreamService.ApplyDream(target, 2, choiceContext) &&
+                !target.Keywords.Contains(CardKeyword.Retain))
+                CardCmd.ApplyKeyword(target, CardKeyword.Retain);
         }
 
         if (CombatManager.Instance.IsOverOrEnding) return;

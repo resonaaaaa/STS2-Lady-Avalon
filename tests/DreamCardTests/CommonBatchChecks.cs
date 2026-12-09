@@ -16,7 +16,7 @@ internal static class CommonBatchChecks
         static bool IsFallingFlower(CardModel card) => card.GetType().GetInterface("IFallingFlowerCard") is not null;
         foreach (var (type, damage, upgradedDamage, cost) in new[]
         {
-            (typeof(Sleepwalking), 8, 11, 1), (typeof(SweetDreams), 0, 0, 0),
+            (typeof(Sleepwalking), 9, 11, 1), (typeof(SweetDreams), 0, 0, 0),
             (typeof(FleetingBloom), 11, 15, 1), (typeof(Cultivation), 8, 11, 1)
         })
         {
@@ -64,8 +64,8 @@ internal static class CommonBatchChecks
             Before(typeof(SweetDreams), "OnPlay", "FromHand", "ApplyDream") &&
             !Calls(typeof(SweetDreams), "OnPlay").Contains("FromCombatPile")));
         checks.Add(("Fleeting Bloom: attack, then Falling Flower, then Energy",
-            Before(typeof(FleetingBloom), "OnPlay", "Execute", "ConsumeAllPetalsInHand") &&
-            Before(typeof(FleetingBloom), "OnPlay", "ConsumeAllPetalsInHand", "GainEnergy") &&
+            Before(typeof(FleetingBloom), "OnPlay", "Execute", "ResolveForCard") &&
+            Before(typeof(FleetingBloom), "OnPlay", "ResolveForCard", "GainEnergy") &&
             !Calls(typeof(FleetingBloom), "OnPlay").Contains("AddPetalsToHand")));
         checks.Add(("Cultivation: attack Execute precedes delayed Power application",
             Before(typeof(Cultivation), "OnPlay", "Execute", "Apply")));
@@ -115,17 +115,18 @@ internal static class CommonBatchChecks
             strollUp.EnergyCost.GetWithModifiers(CostModifiers.All) == 0));
         checks.Add(("C009 has Falling Flower and C010 does not",
             IsFallingFlower(stroll) && !IsFallingFlower(rejuvenation)));
-        checks.Add(("C010 discards up to 3/4 cards",
-            rejuvenation.DynamicVars["DiscardLimit"].BaseValue == 3 &&
-            rejuvenationUp.DynamicVars["DiscardLimit"].BaseValue == 4));
+        checks.Add(("C010 discards up to four cards and only the upgrade retains",
+            rejuvenation.DynamicVars["DiscardLimit"].BaseValue == 4 &&
+            rejuvenationUp.DynamicVars["DiscardLimit"].BaseValue == 4 &&
+            !rejuvenation.Keywords.Contains(CardKeyword.Retain) && rejuvenationUp.Keywords.Contains(CardKeyword.Retain)));
         checks.Add(("U022: duration stacks and the turn-start hook contains one generation call",
             power.StackType.ToString() == "Counter" &&
             Calls(typeof(CultivationPower), "AfterSideTurnStart").Count(call => call == "AddPetalsToHand") == 1));
         checks.Add(("C009: neither version Exhausts", !stroll.Keywords.Contains(CardKeyword.Exhaust) && !strollUp.Keywords.Contains(CardKeyword.Exhaust)));
-        checks.Add(("C010: neither version Exhausts or Retains", rejuvenation.Keywords.Count == 0 && rejuvenationUp.Keywords.Count == 0));
+        checks.Add(("C010: neither version Exhausts", !rejuvenation.Keywords.Contains(CardKeyword.Exhaust) && !rejuvenationUp.Keywords.Contains(CardKeyword.Exhaust)));
         checks.Add(("C009/C010: eligible for Dream", DreamService.CanEnterDream(stroll) && DreamService.CanEnterDream(rejuvenation)));
         var strollCalls = Calls(typeof(PetalStroll), "OnPlay");
-        var fallingFlower = strollCalls.IndexOf("ConsumeAllPetalsInHand");
+        var fallingFlower = strollCalls.IndexOf("ResolveForCard");
         checks.Add(("C009: Falling Flower resolves between the base and additional draws",
             strollCalls.IndexOf("Draw") >= 0 && strollCalls.IndexOf("Draw") < fallingFlower &&
             fallingFlower < strollCalls.LastIndexOf("Draw") && !strollCalls.Contains("AddPetalsToHand")));
@@ -137,7 +138,7 @@ internal static class CommonBatchChecks
             Before(typeof(PetalStrike), "OnPlay", "WithHitCount", "Execute") &&
             Before(typeof(PetalStrike), "OnPlay", "Execute", "Count") &&
             Before(typeof(PetalStrike), "OnPlay", "Count", "AddPetalsToHand")));
-        checks.Add(("C011: no draw or Falling Flower", !Calls(typeof(PetalStrike), "OnPlay").Intersect(["Draw", "ConsumeAllPetalsInHand"]).Any()));
+        checks.Add(("C011: no draw or Falling Flower", !Calls(typeof(PetalStrike), "OnPlay").Intersect(["Draw", "ResolveForCard"]).Any()));
         return checks;
     }
 

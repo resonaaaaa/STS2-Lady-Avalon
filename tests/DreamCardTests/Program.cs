@@ -71,9 +71,9 @@ Check("C003 upgrade costs 0 and neither version grants Block", riseUp.EnergyCost
 Check("C003 reduces Dream, then draws and gains Energy",
     CommonBatchChecks.Before(typeof(RiseAndShine), "OnPlay", "ReduceDream", "Draw") &&
     CommonBatchChecks.Before(typeof(RiseAndShine), "OnPlay", "Draw", "GainEnergy"));
-Check("C003 reduces Dream by 2 and draws 2 cards on either version",
+Check("C003 reduces Dream by 2 and draws 1 card on either version",
     rise.DynamicVars["DreamReduction"].BaseValue == 2 && riseUp.DynamicVars["DreamReduction"].BaseValue == 2 &&
-    rise.DynamicVars["DrawCount"].BaseValue == 2 && riseUp.DynamicVars["DrawCount"].BaseValue == 2);
+    rise.DynamicVars["DrawCount"].BaseValue == 1 && riseUp.DynamicVars["DrawCount"].BaseValue == 1);
 Check("C003 gains Retain only on upgrade", !rise.Keywords.Contains(CardKeyword.Retain) &&
     riseUp.Keywords.Contains(CardKeyword.Retain));
 var invitation = NewCard<DreamInvitation>();

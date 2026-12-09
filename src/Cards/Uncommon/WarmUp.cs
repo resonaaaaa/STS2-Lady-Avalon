@@ -28,9 +28,9 @@ public sealed class WarmUp : ModCardTemplate
         foreach (var card in hand.Cards.Where(DreamService.IsAsleep).ToArray())
         {
             if (CombatManager.Instance.IsOverOrEnding) break;
-            if (hand.Cards.Contains(card)) await DreamService.ReduceDream(card, 1);
+            if (hand.Cards.Contains(card)) await DreamService.ReduceDream(card, 1, choiceContext: choiceContext);
         }
     }
 
-    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(3);
+    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(4);
 }

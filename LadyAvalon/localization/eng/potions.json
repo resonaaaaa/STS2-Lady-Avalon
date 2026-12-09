@@ -2,7 +2,7 @@
   "LADY_AVALON_POTION_BLOOM_POTION.title": "Bloom Potion",
   "LADY_AVALON_POTION_BLOOM_POTION.description": "Add {Petals} Petals to your hand.",
   "LADY_AVALON_POTION_NIGHTMARE_DRINK.title": "Nightmare Drink",
-  "LADY_AVALON_POTION_NIGHTMARE_DRINK.description": "Apply {Nightmare} Nightmare to an enemy.",
+  "LADY_AVALON_POTION_NIGHTMARE_DRINK.description": "Apply {Nightmare} Nightmare to ALL enemies.",
   "LADY_AVALON_POTION_AVALONS_BLEND.title": "Avalon's Blend",
   "LADY_AVALON_POTION_AVALONS_BLEND.description": "Heal {Heal} HP. If used in combat, awaken all dreaming cards in your hand."
 }

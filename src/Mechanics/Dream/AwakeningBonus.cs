@@ -19,7 +19,7 @@ internal static class AwakeningBonus
 
     private static void Record(CardModel card, DreamState state)
     {
-        if (card is LatentPower or CoordinatedAssault)
+        if (card is CoordinatedAssault)
             Pending.Set(card, true);
     }
 }

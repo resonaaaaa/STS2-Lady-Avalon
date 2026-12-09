@@ -16,15 +16,19 @@ public sealed class NightmareDrink : ModPotionTemplate
     public const string DesignId = "P002";
     public override PotionRarity Rarity => PotionRarity.Uncommon;
     public override PotionUsage Usage => PotionUsage.CombatOnly;
-    public override TargetType TargetType => TargetType.AnyEnemy;
+    public override TargetType TargetType => TargetType.AllEnemies;
     public override string? CustomImagePath => "res://LadyAvalon/images/potions/image/P002_Nightmare Drink.png";
     public override string? CustomOutlinePath => "res://LadyAvalon/images/potions/outline/P002_Nightmare Drink.png";
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new DynamicVar("Nightmare", 10)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new DynamicVar("Nightmare", 15)];
 
     protected override async Task OnUse(PlayerChoiceContext choiceContext, Creature? target)
     {
-        if (target is not { IsAlive: true, Side: CombatSide.Enemy }) return;
-        await NightmareService.ApplyNightmare(choiceContext, target,
-            (int)DynamicVars["Nightmare"].BaseValue, Owner.Creature);
+        if (Owner.Creature.CombatState is not { } combat) return;
+        foreach (var enemy in combat.Enemies.Where(enemy => enemy.IsAlive).ToArray())
+        {
+            if (CombatManager.Instance.IsOverOrEnding) break;
+            await NightmareService.ApplyNightmare(choiceContext, enemy,
+                (int)DynamicVars["Nightmare"].BaseValue, Owner.Creature);
+        }
     }
 }

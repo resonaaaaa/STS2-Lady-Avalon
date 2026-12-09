@@ -1,11 +1,8 @@
-using LadyAvalon.Mechanics.Petals;
-using MegaCrit.Sts2.Core.Combat;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
-using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
-using MegaCrit.Sts2.Core.Models;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Scaffolding.Content;
 
@@ -18,13 +15,18 @@ public sealed class ADayInBloom : ModCardTemplate
     public ADayInBloom() : base(1, CardType.Power, CardRarity.Rare, TargetType.Self, true) { }
     public override string? CustomPortraitPath => "res://LadyAvalon/images/cards/R022_A Day in Bloom.png";
 
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new DynamicVar("ExtraPetals", 2)];
+
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        await PowerCmd.Apply<ADayInBloomPower>(choiceContext, Owner.Creature, 1, Owner.Creature, this);
-        FallingFlowerPlayHistory.Refresh(Owner);
+        var current = Owner.Creature.Powers.OfType<ADayInBloomPower>().FirstOrDefault();
+        var amount = DynamicVars["ExtraPetals"].BaseValue;
+        var extra = amount - (current?.Amount ?? 0);
+        if (extra > 0)
+            await PowerCmd.Apply<ADayInBloomPower>(choiceContext, Owner.Creature, extra, Owner.Creature, this);
     }
 
-    protected override void OnUpgrade() => AddKeyword(CardKeyword.Innate);
+    protected override void OnUpgrade() => DynamicVars["ExtraPetals"].UpgradeValueBy(1);
 }
 
 [RegisterPower]
@@ -34,32 +36,4 @@ public sealed class ADayInBloomPower : ModPowerTemplate
     public override PowerStackType StackType => PowerStackType.Counter;
     public override string? CustomIconPath => "res://LadyAvalon/images/powers/thumbnail/S024_A Day in Bloom.png";
     public override string? CustomBigIconPath => "res://LadyAvalon/images/powers/large/S024_A Day in Bloom.png";
-
-    protected override string SmartDescriptionLocKey =>
-        $"{Id.Entry}.{(Amount > 1 ? "descriptionPlural" : "description")}";
-
-    public override bool TryModifyEnergyCostInCombatLate(CardModel card, decimal originalCost, out decimal modifiedCost)
-    {
-        var free = IsFree(card);
-        modifiedCost = free ? 0 : originalCost;
-        return free && originalCost != 0;
-    }
-
-    public override bool TryModifyStarCost(CardModel card, decimal originalCost, out decimal modifiedCost)
-    {
-        var free = IsFree(card);
-        modifiedCost = free ? 0 : originalCost;
-        return free && originalCost != 0;
-    }
-
-    private bool IsFree(CardModel card) =>
-        card is IFallingFlowerCard && card.Owner is { } player && ReferenceEquals(player, Owner.Player) &&
-        Owner.CombatState?.CurrentSide == CombatSide.Player &&
-        FallingFlowerPlayHistory.GetCount(player) < Amount;
-
-    public override Task AfterPlayerTurnStart(PlayerChoiceContext choiceContext, Player player)
-    {
-        if (ReferenceEquals(player, Owner.Player)) FallingFlowerPlayHistory.Refresh(player);
-        return Task.CompletedTask;
-    }
 }
