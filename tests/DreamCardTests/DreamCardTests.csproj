@@ -6,7 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="STS2.RitsuLib" Version="0.6.16" />
+    <PackageReference Include="STS2.RitsuLib" Version="0.6.21" />
     <Reference Include="LadyAvalon"><HintPath>../../.godot/mono/temp/bin/Debug/LadyAvalon.dll</HintPath></Reference>
     <Reference Include="sts2"><HintPath>$(Sts2DataDir)/sts2.dll</HintPath></Reference>
     <Reference Include="GodotSharp"><HintPath>$(Sts2DataDir)/GodotSharp.dll</HintPath></Reference>

@@ -28,7 +28,7 @@ typeof(NightmareWhisper).GetMethod("OnUpgrade", BindingFlags.Instance | BindingF
 
 var checks = new (string Name, bool Passed)[]
 {
-    ("v0.114 MonsterModel.PerformMove returns Task",
+    ("MonsterModel.PerformMove still returns Task",
         typeof(MonsterModel).GetMethod("PerformMove")?.ReturnType == typeof(Task)),
     ("native attack-intent classification exists",
         typeof(MonsterModel).GetProperty("IntendsToAttack")?.PropertyType == typeof(bool)),

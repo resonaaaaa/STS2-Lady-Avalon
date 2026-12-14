@@ -4,7 +4,7 @@
 
 ## 安装
 
-1. 确认游戏版本为 **Slay the Spire 2 v0.114.0**，并安装 **RitsuLib 0.6.16**。
+1. 当前源码适配 **Slay the Spire 2 v0.115.0**，依赖 [**RitsuLib 0.6.21**](https://github.com/BAKAOLC/STS2-RitsuLib/releases/tag/v0.6.21)。使用预编译安装包时，以对应 Release 标注的游戏与依赖版本为准。
 2. 从 [Releases](https://github.com/resonaaaaa/STS2-Lady-Avalon/releases) 下载安装包，将解压得到的 `LadyAvalon` 文件夹放入游戏安装目录的 `mods` 下。
 3. 从 Steam 启动游戏，启用模组，然后在角色选择界面选择阿瓦隆女士。
 
